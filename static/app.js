@@ -190,6 +190,11 @@ async function checkVerify() {
   paintVerify();
   if (verified) stopPoll();
 }
+function focusVerify() {
+  const v = $("verify");
+  v.scrollIntoView({ behavior: "smooth", block: "center" });
+  v.classList.remove("pulse"); void v.offsetWidth; v.classList.add("pulse");
+}
 function closeVerify() { stopPoll(); verified = false; vWhy = "wait"; $("verify").classList.add("hidden"); }
 $("deep").onchange = async () => {
   stopPoll();
@@ -202,6 +207,7 @@ $("deep").onchange = async () => {
   $("v-meta").value = d.meta;
   verified = false; vWhy = "wait"; paintVerify();
   $("verify").classList.remove("hidden");
+  focusVerify();
   checkVerify();
   vPolls = 0;
   vTimer = setInterval(() => { if (++vPolls > 45) return stopPoll(); checkVerify(); }, 8000);
@@ -229,7 +235,7 @@ async function runScan() {
   $("error").classList.add("hidden"); $("report").classList.add("hidden");
   const url = $("url").value.trim();
   if (!url) return showErr("url");
-  if ($("deep").checked && !verified) { showErr(t("vNeed")); $("verify").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if ($("deep").checked && !verified) { showErr(t("vNeed")); focusVerify(); return; }
   $("scan-btn").disabled = true;
   $("progress").classList.remove("hidden");
   let i = 0;
