@@ -5,6 +5,7 @@ const T = {
     pill: "تقييم أمني بمعايير CVSS و OWASP",
     h1: "افحص أمان موقعك بضغطة زر",
     sub: "الصق رابط موقعك، ونطلعلك درجة أمان من 100، وشنو المشاكل الموجودة، وشلون تصلحها خطوة بخطوة.",
+    defT: "كيف يحميك الموقع", defD: "رسم توضيحي: الطلبات الخبيثة تنصدّ عند طبقة الحماية، والطلبات السليمة تمر. وهذا نوع الإعدادات اللي نعطيك كودها الجاهز.", defBad: "هجوم محجوب", defGood: "طلب سليم",
     st1: "نقطة فحص", st2: "فئات أمنية", st3: "لغات",
     tr1: "غير تدخّلي", tr2: "تقييم CVSS", tr3: "عربي / English", tr4: "بدون تسجيل",
     m1t: "فحص فقط", m1d: "اعرف شنو المشاكل بموقعي",
@@ -12,7 +13,7 @@ const T = {
     target: "اكتب رابط الموقع (مثال: example.com)", scan: "افحص الآن",
     consent: "أؤكد أنني أملك هذا الموقع أو لدي إذن رسمي بفحصه.",
     deepT: "فحص أعمق (للمواقع اللي تملكها فقط)", deepD: "يدور على ملفات خطيرة ممكن تكون مكشوفة بالغلط (مثل ملفات كلمات السر والنسخ الاحتياطية). نطلب منك تثبت أن الموقع موقعك.",
-    vTitle: "🔐 أثبت أن الموقع موقعك (دقيقة وحدة)", vS1: "١) انسخ هذا السطر", vS2: "٢) الصقه داخل <head> بالصفحة الرئيسية لموقعك", vS3: "٣) نتحقق تلقائياً — ما تسوي شي",
+    vTitle: "أثبت أن الموقع موقعك (دقيقة وحدة)", vS1: "١) انسخ هذا السطر", vS2: "٢) الصقه داخل <head> بالصفحة الرئيسية لموقعك", vS3: "٣) نتحقق تلقائياً — ما تسوي شي",
     vPlat: "شلون ألصقه؟ (حسب نوع موقعك)", vWP: "WordPress: ثبّت إضافة «Insert Headers and Footers» ثم الصقه في خانة Header.", vWix: "Wix: الإعدادات ← Custom Code ← Add Code ← اختار Head.", vBlog: "Blogger: Theme ← Edit HTML ← الصقه مباشرة بعد وسم <head>.", vShopify: "موقع مبرمج: افتح ملف الصفحة الرئيسية (index.html أو layout) والصقه داخل <head>.",
     vA: "ما تكدر تعدل كود الصفحة؟ استخدم ملف بدله", vFileHow: "ارفع ملف نصي على موقعك بهذا العنوان، ويكون داخله الرمز اللي تحته فقط:",
     vBlocked: "✖ موقعك يمنع الفاحص من الدخول (حماية/جدار ناري). استخدم طريقة الملف أو اسمح للفاحص مؤقتاً", vMissing: "⚠ وصلنا لموقعك لكن السطر مو موجود بالصفحة الرئيسية. تأكد أنك نشرته (وامسح الكاش إذا عندك إضافة كاش) وجرّب بعد دقيقة", vCheck: "تحقق الآن", vOk: "✔ تم إثبات الملكية — اضغط «افحص الآن» للفحص الأعمق", vWait: "⏳ ننتظر السطر على موقعك… (نتحقق كل ثواني)", vWrong: "⚠ لقينا سطر تحقق لكن الرمز مختلف — انسخ السطر من فوق من جديد", vNo: "✖ ما كدرنا نوصل لموقعك، تأكد أن الرابط صحيح ويشتغل", vNeed: "أثبت ملكية الموقع أولاً (الخطوات ١–٣ فوق) أو الغِ الفحص الأعمق.",
@@ -63,6 +64,7 @@ const T = {
     pill: "Security assessment aligned with CVSS & OWASP",
     h1: "Check your website's security in one click",
     sub: "Paste your site address. You get a security score out of 100, what's wrong, and how to fix it step by step.",
+    defT: "How your site gets protected", defD: "Illustration: malicious requests are stopped at the protection layer while legitimate ones pass. This is the kind of configuration we give you ready-made code for.", defBad: "attack blocked", defGood: "legit request",
     st1: "security checks", st2: "categories", st3: "languages",
     tr1: "Non-intrusive", tr2: "CVSS scoring", tr3: "Arabic / English", tr4: "No sign-up",
     m1t: "Scan only", m1d: "See what problems my site has",
@@ -70,7 +72,7 @@ const T = {
     target: "Enter your website address (e.g. example.com)", scan: "Scan now",
     consent: "I confirm I own this website or have explicit permission to test it.",
     deepT: "Deeper scan (only for sites you own)", deepD: "Looks for dangerous files that may be exposed by mistake (like password files and backups). We ask you to prove the site is yours.",
-    vTitle: "🔐 Prove the site is yours (one minute)", vS1: "1) Copy this line", vS2: "2) Paste it inside <head> of your homepage", vS3: "3) We check automatically — nothing to do",
+    vTitle: "Prove the site is yours (one minute)", vS1: "1) Copy this line", vS2: "2) Paste it inside <head> of your homepage", vS3: "3) We check automatically — nothing to do",
     vPlat: "How do I paste it? (by site type)", vWP: "WordPress: install the \"Insert Headers and Footers\" plugin and paste it in the Header box.", vWix: "Wix: Settings → Custom Code → Add Code → choose Head.", vBlog: "Blogger: Theme → Edit HTML → paste right after the <head> tag.", vShopify: "Custom site: open your homepage file (index.html or layout) and paste it inside <head>.",
     vA: "Can't edit your page code? Use a file instead", vFileHow: "Upload a text file to your site at this address, containing only the code below it:",
     vBlocked: "✖ Your site blocks the checker (firewall/bot protection). Use the file method or allow it temporarily", vMissing: "⚠ We reached your site but the line is not on the homepage. Make sure it is published (clear your cache plugin) and try again in a minute", vCheck: "Check now", vOk: "✔ Ownership proven — press \"Scan now\" for the deeper scan", vWait: "⏳ Waiting for the line on your site… (checking every few seconds)", vWrong: "⚠ Found a verification line but the code differs — copy the line above again", vNo: "✖ We couldn't reach your site — check the address is correct and online", vNeed: "Prove ownership first (steps 1–3 above) or turn off the deeper scan.",
@@ -185,6 +187,7 @@ function paintVerify() {
   const el = $("v-status");
   const st = verified ? "ok" : vWhy === "wrong-token" ? "wrong" : (vWhy === "unreachable" || vWhy === "blocked") ? "no" : vWhy === "not-found" ? "wrong" : "wait";
   el.className = "vstatus " + st;
+  const pl = $("padlock"); if (pl) pl.classList.toggle("locked", verified);
   const key = verified ? "vOk" : vWhy === "wrong-token" ? "vWrong" : vWhy === "blocked" ? "vBlocked" : vWhy === "unreachable" ? "vNo" : vWhy === "not-found" ? "vMissing" : "vWait";
   el.textContent = t(key) + (key === "vBlocked" && vHttp ? ` (HTTP ${vHttp})` : "");
 }
