@@ -5,6 +5,7 @@ const T = {
     pill: "تقييم أمني بمعايير CVSS و OWASP",
     h1: "افحص أمان موقعك بضغطة زر",
     sub: "الصق رابط موقعك، ونطلعلك درجة أمان من 100، وشنو المشاكل الموجودة، وشلون تصلحها خطوة بخطوة.",
+    st1: "نقطة فحص", st2: "فئات أمنية", st3: "لغات",
     tr1: "غير تدخّلي", tr2: "تقييم CVSS", tr3: "عربي / English", tr4: "بدون تسجيل",
     m1t: "فحص فقط", m1d: "اعرف شنو المشاكل بموقعي",
     m2t: "فحص + الحل", m2d: "كل مشكلة معها الحل وكود جاهز تنسخه",
@@ -61,6 +62,7 @@ const T = {
     pill: "Security assessment aligned with CVSS & OWASP",
     h1: "Check your website's security in one click",
     sub: "Paste your site address. You get a security score out of 100, what's wrong, and how to fix it step by step.",
+    st1: "security checks", st2: "categories", st3: "languages",
     tr1: "Non-intrusive", tr2: "CVSS scoring", tr3: "Arabic / English", tr4: "No sign-up",
     m1t: "Scan only", m1d: "See what problems my site has",
     m2t: "Scan + fixes", m2d: "Every problem comes with a fix and code you can copy",
@@ -274,6 +276,7 @@ function renderReport(d) {
   const fill = $("ring-fill");
   fill.style.strokeDashoffset = 326.7 * (1 - d.score / 100);
   fill.style.stroke = scoreColor(d.score);
+  fill.style.filter = `drop-shadow(0 0 7px ${scoreColor(d.score)})`;
   if (window.fxBot) window.fxBot($("sum-bot"), d.score >= 80 ? "happy" : d.score >= 50 ? "build" : "alert");
   $("sum-title").textContent = t("score");
   const rk = $("risk"); rk.className = "risk " + d.risk; rk.textContent = t("risk")[d.risk];

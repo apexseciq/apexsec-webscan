@@ -90,7 +90,8 @@ def _own_token():
 @app.route("/")
 def index():
     # This site proves its own ownership, so the deep scan can be tried on it.
-    return render_template("index.html", verify_token=_own_token())
+    from scanner.catalog import CATALOG
+    return render_template("index.html", verify_token=_own_token(), n_checks=len(CATALOG))
 
 
 @app.route("/.well-known/apexsec-verify.txt")

@@ -28,40 +28,71 @@
     }
   }
 
-  // ---- matrix-style code rain behind the page (very faint)
+  // ---- constellation network background (mouse-reactive, very light)
   const cv = $("rain");
   if (cv && !reduce && (navigator.hardwareConcurrency || 4) > 2) {
     const ctx = cv.getContext("2d");
-    const glyphs = "01{}<>/;=&#$%ABCDEF";
-    let w, h, cols, drops, size = 14, last = 0, running = true;
+    let w, h, nodes = [], mx = -999, my = -999, running = true;
     const fit = () => {
       const dpr = Math.min(devicePixelRatio || 1, 1.5);
       w = innerWidth; h = innerHeight;
       cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cols = Math.ceil(w / size);
-      drops = Array.from({ length: cols }, () => Math.random() * -50);
+      const n = Math.max(24, Math.min(80, Math.round((w * h) / 20000)));
+      nodes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: Math.random() * 1.4 + .8 }));
     };
     fit(); addEventListener("resize", fit);
+    addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+    addEventListener("pointerleave", () => { mx = my = -999; });
     document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) requestAnimationFrame(draw); });
-    function draw(t) {
+    function draw() {
       if (!running) return;
       requestAnimationFrame(draw);
-      if (t - last < 55) return; last = t;
-      const light = document.documentElement.dataset.theme === "light";
-      ctx.fillStyle = light ? "rgba(245,248,252,.14)" : "rgba(7,11,18,.14)";
-      ctx.fillRect(0, 0, w, h);
-      ctx.font = size + "px monospace";
-      for (let i = 0; i < cols; i++) {
-        if (Math.random() > 0.55) { drops[i] += 0.5; continue; }
-        const y = drops[i] * size;
-        ctx.fillStyle = light ? "rgba(10,157,144,.55)" : "rgba(51,224,207,.75)";
-        ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * size, y);
-        if (y > h && Math.random() > 0.975) drops[i] = Math.random() * -20;
-        drops[i]++;
+      const light = document.documentElement.dataset.theme === "light", c = light ? "10,157,144" : "51,224,207";
+      ctx.clearRect(0, 0, w, h);
+      for (const n of nodes) {
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1; if (n.y < 0 || n.y > h) n.vy *= -1;
+      }
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 130) { ctx.strokeStyle = `rgba(${c},${(1 - d / 130) * .55})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        }
+        const dm = Math.hypot(a.x - mx, a.y - my);
+        if (dm < 170) { ctx.strokeStyle = `rgba(59,130,246,${(1 - dm / 170) * .9})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mx, my); ctx.stroke(); }
+        ctx.fillStyle = `rgba(${c},.9)`; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 7); ctx.fill();
       }
     }
     requestAnimationFrame(draw);
+  }
+
+  // ---- ticker of what the scanner checks (real checks)
+  const tk = $("tk-track");
+  if (tk) {
+    const items = ["TLS 1.0/1.1", "HSTS", "CSP", "X-Frame-Options", "CORS", "Cookies", "SRI", "Mixed content", "SPF", "DMARC", "CAA", ".env", ".git", "Backups", "phpinfo", "Debug consoles", "Swagger", "WordPress users", "Outdated JS libs", "Directory listing", "security.txt", "HTTP methods"];
+    const html = items.map((x) => `<span>${x}</span>`).join("");
+    tk.innerHTML = html + html;
+  }
+
+  // ---- animated counters
+  const counters = document.querySelectorAll("[data-count]");
+  const runCount = (el) => window.fxCount && window.fxCount(el, +el.dataset.count, 1400);
+  if ("IntersectionObserver" in window && counters.length) {
+    const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { runCount(e.target); io2.unobserve(e.target); } }), { threshold: 0.4 });
+    counters.forEach((c) => io2.observe(c));
+  } else counters.forEach(runCount);
+
+  // ---- magnetic primary button
+  const btn = $("scan-btn");
+  if (btn && !reduce) {
+    addEventListener("pointermove", (e) => {
+      const r = btn.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      btn.style.transform = d < 140 ? `translate(${(dx / 140) * 6}px,${(dy / 140) * 4}px)` : "";
+    }, { passive: true });
   }
 
   // ---- scan-progress terminal log
