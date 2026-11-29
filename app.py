@@ -55,7 +55,11 @@ def _norm(url):
     url = (url or "").strip() if isinstance(url, str) else ""
     if not url or len(url) > 2048 or _BAD_URL.search(url):
         return ""
-    if not url.lower().startswith(("http://", "https://")):
+    low = url.lower()
+    if not low.startswith(("http://", "https://")):
+        # reject other schemes (ftp://, javascript:, data:, mailto: ...) but allow host:port
+        if re.match(r"^[a-z][a-z0-9+.\-]*:(//|(?!\d))", low):
+            return ""
         url = "https://" + url
     return url
 
@@ -104,6 +108,20 @@ def favicon():
     return app.send_static_file("favicon.svg")
 
 
+@app.route("/robots.txt")
+def robots():
+    return "User-agent: *\nAllow: /\nDisallow: /api/\n", 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+
+@app.route("/.well-known/security.txt")
+def security_txt():
+    body = ("Contact: https://github.com/apexseciq/apexsec-webscan/issues\n"
+            "Expires: 2027-11-29T00:00:00.000Z\n"
+            "Preferred-Languages: ar, en\n"
+            "Canonical: https://apexsec-webscan.onrender.com/.well-known/security.txt\n")
+    return body, 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+
 @app.route("/healthz")
 def healthz():
     return "ok", 200
@@ -112,11 +130,16 @@ def healthz():
 def _guard(limit=12):
     if not _rate_ok(_client_ip() + (":v" if limit > 12 else ""), limit=limit):
         return jsonify(ok=False, error="rate"), 429
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(ok=False, error="url"), 400
     url = _norm(data.get("url"))
     if not url:
         return jsonify(ok=False, error="url"), 400
-    ok, reason = is_safe_url(url)
+    try:
+        ok, reason = is_safe_url(url)
+    except ValueError:                     # malformed port/host
+        return jsonify(ok=False, error="url"), 400
     if not ok:
         return jsonify(ok=False, error="blocked", detail=reason), 400
     return data, url

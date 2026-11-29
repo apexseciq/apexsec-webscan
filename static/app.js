@@ -50,8 +50,9 @@ const T = {
     q2: "لماذا أحتاج إثبات الملكية؟", a2: "الفحص العميق يختبر مسارات حساسة، لذلك نشترط أن تثبت أنك صاحب النطاق بملف أو وسم بسيط، حتى لا تُستخدم الأداة ضد مواقع الآخرين.",
     q3: "كيف تُحسب الدرجة؟", a3: "لكل ثغرة تقييم CVSS ودرجة ثقة. نجمعها بنموذج مخاطر يعطي الثغرة الأخطر وزناً كاملاً والبقية وزناً متناقصاً، فتبقى الدرجة بين 0 و 100.",
     q4: "ماذا عن الإنذارات الكاذبة؟", a4: "نتحقق من محتوى الملفات المكشوفة (مثل صيغة .env) لا من رمز الحالة فقط، ونتجاهل صفحات 404 المموّهة، ونعرض درجة ثقة لكل نتيجة.",
-    errors: { rate: "طلبات كثيرة، حاول بعد دقيقة.", url: "اكتب رابط الموقع.", consent: "يجب تأكيد الملكية أو الإذن قبل الفحص.",
-      blocked: "هذا الهدف غير مسموح فحصه", net: "تعذّر الاتصال بالخادم.", busy: "الخدمة مشغولة، حاول بعد قليل." },
+    errors: { rate: "طلبات كثيرة، حاول بعد دقيقة.", url: "اكتب رابط موقع صحيح، مثل example.com", 
+      blocked: "هذا الهدف غير مسموح فحصه", net: "تعذّر الاتصال بالخادم.", busy: "الخدمة مشغولة، حاول بعد قليل.",
+      unreachable: "ما كدرنا نوصل للموقع. تأكد أن الرابط صحيح وأن الموقع يشتغل.", server: "صار خطأ بالخدمة، حاول مرة ثانية.", too_large: "الطلب كبير جداً.", method: "طلب غير مدعوم.", not_found: "الصفحة غير موجودة." },
     f1t: "دقة عالية", f1d: "نتحقق من محتوى الملفات لا من رمز الحالة فقط — لتقليل الإنذارات الكاذبة.",
     f2t: "ثنائي اللغة", f2d: "كل ثغرة وحلّها بالعربية والإنكليزية.",
     f3t: "آمن ومسؤول", f3d: "فحص غير تدخّلي مع إثبات ملكية للفحص العميق.",
@@ -107,8 +108,9 @@ const T = {
     q2: "Why do I need to prove ownership?", a2: "The deep scan probes sensitive paths, so we require a simple file or meta-tag proof that you own the domain, preventing misuse against other people's sites.",
     q3: "How is the score calculated?", a3: "Each finding has a CVSS score and a confidence level. We combine them with a risk model where the worst issue counts fully and the rest progressively less, keeping the score between 0 and 100.",
     q4: "What about false positives?", a4: "We validate the content of exposed files (e.g. .env syntax), ignore disguised 404 pages, and show a confidence level on every result.",
-    errors: { rate: "Too many requests, retry in a minute.", url: "Enter a website URL.", consent: "You must confirm ownership/permission first.",
-      blocked: "This target is not allowed", net: "Could not reach the server.", busy: "Service is busy, try again shortly." },
+    errors: { rate: "Too many requests, retry in a minute.", url: "Enter a valid website, e.g. example.com",
+      blocked: "This target is not allowed", net: "Could not reach the server.", busy: "Service is busy, try again shortly.",
+      unreachable: "We could not reach the site. Check the address and that the site is online.", server: "Something went wrong on our side, please retry.", too_large: "Request too large.", method: "Unsupported request.", not_found: "Page not found." },
     f1t: "High accuracy", f1d: "We validate file contents, not just status codes — fewer false positives.",
     f2t: "Bilingual", f2d: "Every finding and fix in Arabic and English.",
     f3t: "Safe & responsible", f3d: "Non-intrusive scan; ownership proof required for deep checks.",
@@ -143,11 +145,12 @@ document.querySelectorAll(".mode").forEach((b) => (b.onclick = () => {
 async function api(path, body) {
   try {
     const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    return await r.json();
+    try { return await r.json(); }
+    catch (e) { return { ok: false, error: r.status === 403 ? "blocked" : "net" }; }
   } catch (e) { return { ok: false, error: "net" }; }
 }
 const showErr = (code, detail) => {
-  $("error").textContent = (T[lang].errors[code] || code) + (detail ? ` (${detail})` : "");
+  $("error").textContent = (T[lang].errors[code] || code) + (detail && code !== "unreachable" ? ` (${detail})` : "");
   $("error").classList.remove("hidden");
 };
 

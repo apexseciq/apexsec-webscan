@@ -186,9 +186,9 @@ def run_scan(url: str, mode: str = "detect", want_deep: bool = False) -> dict:
         try:
             raw, meta = run_checks(url, deep)
         except Blocked as e:
-            return {"ok": False, "error": f"blocked: {e}"}
+            return {"ok": False, "error": "blocked", "detail": str(e)[:140]}
         except Exception as e:
-            return {"ok": False, "error": f"could not reach target: {str(e)[:140]}"}
+            return {"ok": False, "error": "unreachable", "detail": str(e)[:140]}
     finally:
         _SLOTS.release()
 
