@@ -11,9 +11,9 @@ const T = {
     target: "اكتب رابط الموقع (مثال: example.com)", scan: "افحص الآن",
     consent: "أؤكد أنني أملك هذا الموقع أو لدي إذن رسمي بفحصه.",
     deepT: "فحص أعمق (للمواقع اللي تملكها فقط)", deepD: "يدور على ملفات خطيرة ممكن تكون مكشوفة بالغلط (مثل ملفات كلمات السر والنسخ الاحتياطية). نطلب منك تثبت أن الموقع موقعك.",
-    vHow: "حتى نتأكد أن الموقع موقعك، سوّي واحدة من الطريقتين (يكفي وحدة)، بعدين اضغط «تحقق»:",
-    vA: "الطريقة 1 (ملف): ارفع على موقعك ملف نصي بهذا العنوان، ويكون داخله الرمز اللي تحته فقط:", vB: "الطريقة 2 (سطر كود): الصق هذا السطر داخل <head> في الصفحة الرئيسية لموقعك:",
-    vCheck: "تحقق", vOk: "✔ تم التحقق من الملكية", vNo: "✖ ما لقيناه بعد — تأكد أن الملف/السطر منشور على الموقع وجرّب مرة ثانية",
+    vHow: "نحتاج نتأكد أن الموقع موقعك. خطوة وحدة بس: انسخ السطر وألصقه بالصفحة الرئيسية لموقعك، والباقي علينا (نتحقق تلقائياً):",
+    vA: "ما تكدر تعدل كود الصفحة؟ استخدم ملف بدله", vFileHow: "ارفع ملف نصي على موقعك بهذا العنوان، ويكون داخله الرمز اللي تحته فقط:", vB: "انسخ هذا السطر والصقه داخل <head> بالصفحة الرئيسية:",
+    vCheck: "تحقق", vOk: "✔ تم التحقق من الملكية", vNo: "⏳ بعدنا ما لقينا السطر — بعد ما تنشره راح نتحقق تلقائياً",
     note: "الفحص آمن: ما نخرّب ولا نخترق شي، فقط نقرأ المعلومات اللي موقعك يعرضها للكل. استخدمه لمواقعك أنت.",
     recent: "آخر الفحوصات",
     steps: ["جارٍ التحقق من الهدف…", "قراءة ترويسات الأمان…", "فحص شهادة TLS والبروتوكولات…", "تحليل الكوكيز والمكتبات والمحتوى…", "فحص سجلات DNS والبريد…", "حساب المخاطر وبناء خطة الإصلاح…"],
@@ -65,9 +65,9 @@ const T = {
     target: "Enter your website address (e.g. example.com)", scan: "Scan now",
     consent: "I confirm I own this website or have explicit permission to test it.",
     deepT: "Deeper scan (only for sites you own)", deepD: "Looks for dangerous files that may be exposed by mistake (like password files and backups). We ask you to prove the site is yours.",
-    vHow: "To confirm the site is yours, do ONE of these two (either is enough), then press Verify:",
-    vA: "Way 1 (file): upload a text file to your site at this address, containing only the code below it:", vB: "Way 2 (one line): paste this line inside <head> of your homepage:",
-    vCheck: "Verify", vOk: "✔ Ownership verified", vNo: "✖ Not found yet — make sure the file/line is live on your site, then try again",
+    vHow: "We need to confirm the site is yours. Just one step: copy the line and paste it into your homepage — we check automatically:",
+    vA: "Can't edit your page code? Use a file instead", vFileHow: "Upload a text file to your site at this address, containing only the code below it:", vB: "Copy this line and paste it inside <head> of your homepage:",
+    vCheck: "Verify", vOk: "✔ Ownership verified", vNo: "⏳ Not found yet — once you publish it we'll detect it automatically",
     note: "Safe scan: we don't break or hack anything, we only read what your site already shows to everyone. Use it on your own sites.",
     recent: "Recent scans",
     steps: ["Validating target…", "Reading security headers…", "Inspecting TLS certificate & protocols…", "Analyzing cookies, libraries & content…", "Checking DNS & email records…", "Scoring risk and building fix plan…"],
@@ -170,7 +170,19 @@ function renderHistory() {
 }
 
 // ---------- ownership verification
+let vTimer = null;
+function stopPoll() { if (vTimer) { clearInterval(vTimer); vTimer = null; } }
+async function checkVerify() {
+  const d = await api("/api/verify/check", { url: $("url").value.trim() });
+  verified = !!d.verified;
+  const s = $("v-status");
+  s.dataset.state = verified ? "ok" : "no";
+  s.className = "vstatus " + (verified ? "ok" : "no");
+  updateVerifyStatus();
+  if (verified) stopPoll();
+}
 $("deep").onchange = async () => {
+  stopPoll();
   if (!$("deep").checked) return $("verify").classList.add("hidden");
   const url = $("url").value.trim();
   if (!url) { $("deep").checked = false; return showErr("url"); }
@@ -179,19 +191,19 @@ $("deep").onchange = async () => {
   $("v-file").textContent = `https://${d.host}${d.file}\n${d.token}`;
   $("v-meta").textContent = d.meta;
   $("verify").classList.remove("hidden");
+  verified = false;
+  vTimer = setInterval(checkVerify, 5000);
 };
 function updateVerifyStatus() {
   const s = $("v-status");
   if (!s.dataset.state) return;
   s.textContent = s.dataset.state === "ok" ? t("vOk") : t("vNo");
 }
-$("v-check").onclick = async () => {
-  const d = await api("/api/verify/check", { url: $("url").value.trim() });
-  verified = !!d.verified;
-  const s = $("v-status");
-  s.dataset.state = verified ? "ok" : "no";
-  s.className = "vstatus " + (verified ? "ok" : "no");
-  updateVerifyStatus();
+$("v-check").onclick = checkVerify;
+$("v-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("v-meta").textContent); } catch (e) {}
+  const b = $("v-copy"); b.textContent = t("copied");
+  setTimeout(() => { b.textContent = t("copy"); }, 1500);
 };
 
 // ---------- scan

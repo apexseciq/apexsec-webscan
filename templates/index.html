@@ -61,8 +61,11 @@
       </label>
       <div class="verify hidden" id="verify">
         <p data-i18n="vHow"></p>
-        <div class="vbox"><span data-i18n="vA"></span><code id="v-file"></code></div>
-        <div class="vbox"><span data-i18n="vB"></span><code id="v-meta"></code></div>
+        <div class="vbox"><span data-i18n="vB"></span><code id="v-meta"></code>
+          <button class="ghost" id="v-copy" type="button" data-i18n="copy"></button></div>
+        <details class="valt"><summary data-i18n="vA"></summary>
+          <div class="vbox"><span data-i18n="vFileHow"></span><code id="v-file"></code></div>
+        </details>
         <div class="vrow">
           <button class="ghost" id="v-check" data-i18n="vCheck"></button>
           <span class="vstatus" id="v-status"></span>

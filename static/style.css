@@ -191,3 +191,6 @@ footer{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:
   .section,.tech summary{display:none!important}.cat .track{border:1px solid #999}
   .rt b,.sum-title,.f-head h3{color:#000}
 }
+
+.valt{margin:10px 0 0}.valt summary{cursor:pointer;color:var(--acc);font-size:12px}
+#v-copy{margin-top:6px}
