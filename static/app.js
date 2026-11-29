@@ -28,7 +28,8 @@ const T = {
     },
     critical: "حرجة", high: "عالية", medium: "متوسطة", low: "منخفضة",
     conf: { high: "ثقة عالية", medium: "ثقة متوسطة", low: "ثقة منخفضة" },
-    evidence: "الدليل", fix: "الحل", exJson: "تصدير JSON", exPrint: "طباعة / PDF", copy: "نسخ", copied: "تم النسخ ✔", copyManual: "ظلّل السطر وانسخه يدوياً",
+    evidence: "الدليل", fix: "الحل", exJson: "تصدير JSON", exPrint: "طباعة / PDF", copy: "نسخ", skip: "تخطّي إلى خانة الفحص", again: "فحص مرة ثانية", share: "نسخ رابط الفحص", shared: "تم نسخ الرابط ✔",
+    brief: { head: "ملخص:", found: "وجدنا {n} ملاحظة ({c} حرجة، {h} عالية، {m} متوسطة، {l} منخفضة).", clean: "ما وجدنا أي ملاحظة ظاهرة.", first: "أهم خطوة: «{t}» — ترفع درجتك بحوالي {g} نقطة.", after: "إذا طبّقت أول ٣ إصلاحات تصير درجتك حوالي {s}." }, copied: "تم النسخ ✔", copyManual: "ظلّل السطر وانسخه يدوياً",
     clean: "🎉 لا توجد ثغرات ظاهرة — الموقع اجتاز كل الفحوصات.",
     findingsT: "الثغرات المكتشفة", showing: "المعروض",
     deepOn: "✔ تم الفحص العميق (الملكية موثّقة).", deepOff: "ملاحظة: تم الفحص السطحي فقط. للفحص العميق أثبت ملكية النطاق.",
@@ -83,7 +84,8 @@ const T = {
     },
     critical: "Critical", high: "High", medium: "Medium", low: "Low",
     conf: { high: "High confidence", medium: "Medium confidence", low: "Low confidence" },
-    evidence: "Evidence", fix: "Fix", exJson: "Export JSON", exPrint: "Print / PDF", copy: "Copy", copied: "Copied ✔", copyManual: "Select the line and copy it manually",
+    evidence: "Evidence", fix: "Fix", exJson: "Export JSON", exPrint: "Print / PDF", copy: "Copy", skip: "Skip to scan box", again: "Scan again", share: "Copy scan link", shared: "Link copied ✔",
+    brief: { head: "Summary:", found: "We found {n} issue(s) ({c} critical, {h} high, {m} medium, {l} low).", clean: "No visible issues found.", first: "Top fix: \"{t}\" — raises your score by about {g} points.", after: "Applying the top 3 fixes would bring you to about {s}." }, copied: "Copied ✔", copyManual: "Select the line and copy it manually",
     clean: "🎉 No visible vulnerabilities — the site passed all checks.",
     findingsT: "Findings", showing: "Showing",
     deepOn: "✔ Deep scan completed (ownership verified).", deepOff: "Note: surface scan only. Verify domain ownership for a deep scan.",
@@ -262,6 +264,13 @@ function renderReport(d) {
   $("sum-title").textContent = t("score");
   const rk = $("risk"); rk.className = "risk " + d.risk; rk.textContent = t("risk")[d.risk];
   $("sum-text").textContent = t("riskText")[d.risk];
+  (() => {
+    const b = t("brief"), n = d.findings.length, f = (x, o) => x.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+    let txt = n ? f(b.found, { n, c: d.counts.critical, h: d.counts.high, m: d.counts.medium, l: d.counts.low }) : b.clean;
+    if (d.roadmap.length) txt += " " + f(b.first, { t: d.roadmap[0].title[lang], g: d.roadmap[0].gain });
+    if (d.roadmap.length > 2) txt += " " + f(b.after, { s: d.score_after_top3 });
+    $("sum-brief").textContent = txt;
+  })();
   $("meta").textContent = `${d.target}  [HTTP ${d.meta.status}]`;
   $("print-meta").textContent = `${d.target} · ${d.scanned_at}`;
 
@@ -374,5 +383,26 @@ $("btn-json").onclick = () => {
   a.download = "apexsec-report.json"; a.click();
 };
 $("btn-print").onclick = () => window.print();
+$("btn-again").onclick = () => runScan();
+$("btn-share").onclick = async () => {
+  const u = `${location.origin}/?url=${encodeURIComponent($("url").value.trim())}&mode=${mode}`;
+  try { await navigator.clipboard.writeText(u); } catch (e) { prompt("", u); return; }
+  const b = $("btn-share"); b.textContent = t("shared"); setTimeout(() => { b.textContent = t("share"); }, 1800);
+};
+// theme
+function setTheme(th) {
+  document.documentElement.dataset.theme = th;
+  $("theme-btn").textContent = th === "light" ? "🌙" : "☀";
+  try { localStorage.setItem("theme", th); } catch (e) {}
+}
+let _th = null; try { _th = localStorage.getItem("theme"); } catch (e) {}
+setTheme(_th || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+$("theme-btn").onclick = () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+// prefill from shared link
+(() => {
+  const q = new URLSearchParams(location.search), u = q.get("url");
+  if (u && u.length < 300) $("url").value = u;
+  if (q.get("mode") === "fix") { const b = document.querySelector('.mode[data-mode="fix"]'); if (b) b.click(); }
+})();
 
 applyLang();
