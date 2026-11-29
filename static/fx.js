@@ -83,4 +83,43 @@
     };
     requestAnimationFrame(step);
   };
+
+  // ---- reusable security-bot illustrations (original, decorative)
+  const ICON = {
+    scan:  '<path d="M43 78l5 5 10-11" class="bk"/>',
+    happy: '<path d="M43 78l5 5 10-11" class="bk"/>',
+    alert: '<path d="M50 70v9M50 84v.5" class="bk"/>',
+    build: '<g class="b-gear"><circle cx="50" cy="78" r="6" class="bk2"/><path d="M50 68v4M50 84v4M40 78h4M56 78h4M43 71l3 3M54 82l3 3M57 71l-3 3M46 82l-3 3" class="bk2"/></g>',
+    lock:  '<rect x="42" y="76" width="16" height="11" rx="3" class="bk2"/><path d="M45 76v-4a5 5 0 0 1 10 0v4" class="bk2"/>',
+  };
+  const EYES = {
+    scan:  '<g class="b-scan"><rect x="33" y="31" width="8" height="12" rx="4" class="b-eye"/></g>',
+    happy: '<path d="M36 40q4-8 8 0M56 40q4-8 8 0" class="b-smile"/>',
+    alert: '<circle cx="41" cy="37" r="4.5" class="b-eye al"/><circle cx="59" cy="37" r="4.5" class="b-eye al"/>',
+    build: '<rect x="35" y="32" width="9" height="10" rx="4" class="b-eye"/><rect x="56" y="32" width="9" height="10" rx="4" class="b-eye"/>',
+    lock:  '<rect x="35" y="32" width="9" height="10" rx="4" class="b-eye"/><rect x="56" y="32" width="9" height="10" rx="4" class="b-eye"/>',
+  };
+  window.fxBotSVG = (mood) => {
+    mood = ICON[mood] ? mood : "scan";
+    return `<svg viewBox="0 0 100 100" class="bot m-${mood}" focusable="false" aria-hidden="true">
+      <g class="b-bob">
+        <line x1="50" y1="12" x2="50" y2="20" class="b-line"/><circle cx="50" cy="10" r="3.5" class="b-ant"/>
+        <rect x="24" y="20" width="52" height="36" rx="13" class="b-head"/>
+        <rect x="30" y="27" width="40" height="20" rx="10" class="b-visor"/>
+        ${EYES[mood]}
+        <rect x="17" y="30" width="6" height="14" rx="3" class="b-ear"/><rect x="77" y="30" width="6" height="14" rx="3" class="b-ear"/>
+        <path d="M50 60 L72 68 V84 C72 94 62 100 50 104 C38 100 28 94 28 84 V68 Z" class="b-shield2"/>
+        ${ICON[mood]}
+      </g></svg>`;
+  };
+  window.fxBot = (el, mood) => { if (el) el.innerHTML = window.fxBotSVG(mood); };
+  document.querySelectorAll("[data-bot]").forEach((el) => window.fxBot(el, el.dataset.bot));
+
+  // ---- reveal-on-scroll for page sections
+  if (!reduce && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+    document.querySelectorAll(".section h2, .st, .feat, .faq").forEach((el, i) => {
+      el.classList.add("rv"); el.style.transitionDelay = (i % 3) * 90 + "ms"; io.observe(el);
+    });
+  }
 })();

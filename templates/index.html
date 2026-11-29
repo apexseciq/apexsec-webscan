@@ -127,6 +127,7 @@
   </section>
 
   <section class="card progress hidden" id="progress">
+    <div class="prog-bot" data-bot="scan"></div>
     <div class="bar"><i id="bar-fill"></i></div>
     <div class="step" id="step" aria-live="polite"></div>
     <div class="tlog" id="term-log" aria-hidden="true"></div>
@@ -142,6 +143,7 @@
         <svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" id="ring-fill" cx="60" cy="60" r="52"/></svg>
         <div class="rt"><b id="score">0</b><small id="grade"></small></div>
       </div>
+      <div class="sum-bot" id="sum-bot"></div>
       <div class="sum-body">
         <div class="risk" id="risk"></div>
         <div class="sum-title" id="sum-title"></div>
@@ -175,16 +177,16 @@
   <section class="section" id="how">
     <h2 data-i18n="howT"></h2>
     <div class="steps3">
-      <div class="st"><i>1</i><b data-i18n="s1t"></b><span data-i18n="s1d"></span></div>
-      <div class="st"><i>2</i><b data-i18n="s2t"></b><span data-i18n="s2d"></span></div>
-      <div class="st"><i>3</i><b data-i18n="s3t"></b><span data-i18n="s3d"></span></div>
+      <div class="st"><div class="st-bot" data-bot="scan"></div><i>1</i><b data-i18n="s1t"></b><span data-i18n="s1d"></span></div>
+      <div class="st"><div class="st-bot" data-bot="build"></div><i>2</i><b data-i18n="s2t"></b><span data-i18n="s2d"></span></div>
+      <div class="st"><div class="st-bot" data-bot="happy"></div><i>3</i><b data-i18n="s3t"></b><span data-i18n="s3d"></span></div>
     </div>
   </section>
 
   <section class="features">
-    <div class="feat"><b data-i18n="f1t"></b><span data-i18n="f1d"></span></div>
-    <div class="feat"><b data-i18n="f2t"></b><span data-i18n="f2d"></span></div>
-    <div class="feat"><b data-i18n="f3t"></b><span data-i18n="f3d"></span></div>
+    <div class="feat"><div class="ft-bot" data-bot="scan"></div><b data-i18n="f1t"></b><span data-i18n="f1d"></span></div>
+    <div class="feat"><div class="ft-bot" data-bot="build"></div><b data-i18n="f2t"></b><span data-i18n="f2d"></span></div>
+    <div class="feat"><div class="ft-bot" data-bot="lock"></div><b data-i18n="f3t"></b><span data-i18n="f3d"></span></div>
   </section>
 
   <section class="section" id="faq">
@@ -196,7 +198,7 @@
   </section>
 </main>
 
-<footer><span data-i18n="foot"></span></footer>
+<footer><div class="ft-bot2" data-bot="happy"></div><span data-i18n="foot"></span></footer>
 <script src="/static/app.js"></script>
 <script src="/static/fx.js" defer></script>
 </body>

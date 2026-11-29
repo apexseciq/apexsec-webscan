@@ -261,6 +261,7 @@ function renderReport(d) {
   const fill = $("ring-fill");
   fill.style.strokeDashoffset = 326.7 * (1 - d.score / 100);
   fill.style.stroke = scoreColor(d.score);
+  if (window.fxBot) window.fxBot($("sum-bot"), d.score >= 80 ? "happy" : d.score >= 50 ? "build" : "alert");
   $("sum-title").textContent = t("score");
   const rk = $("risk"); rk.className = "risk " + d.risk; rk.textContent = t("risk")[d.risk];
   $("sum-text").textContent = t("riskText")[d.risk];
@@ -315,7 +316,7 @@ function renderReport(d) {
 
   $("find-title").textContent = `${t("findingsT")} (${d.findings.length})`;
   const wrap = $("findings"); wrap.innerHTML = "";
-  if (!d.findings.length) { wrap.innerHTML = `<div class="card ok-card">${esc(t("clean"))}</div>`; }
+  if (!d.findings.length) { wrap.innerHTML = `<div class="card ok-card"><span class="ok-bot">${window.fxBotSVG ? window.fxBotSVG("happy") : ""}</span>${esc(t("clean"))}</div>`; }
   else d.findings.filter((f) => !sevFilter || f.severity === sevFilter).forEach((f, idx) => wrap.appendChild(findingEl(f, idx === 0)));
 
   // technical details
