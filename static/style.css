@@ -226,3 +226,29 @@ footer{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:
 .sum-brief{margin:8px 0 0;font-size:13.5px;color:var(--txt);line-height:1.8}
 .sum-brief b{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* animated security bot (decorative, sits above the headline, never over text) */
+.bot-art{width:min(250px,62vw);margin:0 auto 6px;pointer-events:none}
+.bot-art svg{display:block;width:100%;height:auto;overflow:visible}
+.b-ring{fill:none;stroke:var(--acc);stroke-opacity:.28;stroke-width:1;stroke-dasharray:3 6}
+.b-ring2{stroke:var(--acc2);stroke-opacity:.3}
+.b-rings{transform-origin:130px 98px;animation:b-spin 40s linear infinite}
+.b-sweep{transform-origin:130px 98px;animation:b-spin 5s linear infinite}
+.b-dot{fill:var(--acc);animation:b-blink 3s ease-in-out infinite}
+.b-dot.d2{animation-delay:.7s}.b-dot.d3{animation-delay:1.4s;fill:var(--acc2)}.b-dot.d4{animation-delay:2.1s;fill:var(--acc2)}
+.b-bot{animation:b-float 3.6s ease-in-out infinite}
+.b-head{fill:var(--panel2);stroke:var(--acc);stroke-width:2}
+.b-visor{fill:var(--code);stroke:var(--line2);stroke-width:1}
+.b-ear{fill:var(--acc2);opacity:.85}
+.b-line{stroke:var(--acc);stroke-width:2.5;stroke-linecap:round}
+.b-ant{fill:var(--acc);animation:b-blink 1.6s ease-in-out infinite}
+.b-eye{fill:var(--acc);filter:drop-shadow(0 0 4px var(--acc));animation:b-look 3s ease-in-out infinite alternate}
+.b-shield{filter:drop-shadow(0 4px 10px rgba(51,224,207,.35))}
+.b-check{fill:none;stroke:#04121a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:b-draw 3.6s ease-in-out infinite}
+@keyframes b-spin{to{transform:rotate(360deg)}}
+@keyframes b-blink{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes b-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes b-look{from{transform:translateX(0)}to{transform:translateX(30px)}}
+@keyframes b-draw{0%,15%{stroke-dashoffset:40}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:40}}
+@media print{.bot-art{display:none}}
+@media (prefers-reduced-motion:reduce){.b-check{stroke-dashoffset:0}}
