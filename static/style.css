@@ -323,3 +323,29 @@ footer{display:flex;flex-direction:column;align-items:center;gap:6px}
 @media (max-width:620px){.sum-bot{width:76px;margin:0 auto}}
 @media print{.sum-bot,.st-bot,.ft-bot,.prog-bot,.ft-bot2,.ok-bot{display:none}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
+
+/* globe at the page margin (wide screens only) */
+#globe{position:fixed;z-index:0;pointer-events:none;inset-inline-end:-70px;top:120px;opacity:.55}
+@media (max-width:1499px){#globe{display:none}}
+/* spotlight */
+.card,.feat,.st,.mode{position:relative}
+.card::before,.feat::before,.st::before,.mode::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(51,224,207,.13),transparent 65%)}
+.card:hover::before,.feat:hover::before,.st:hover::before,.mode:hover::before{opacity:1}
+/* logo glitch */
+.brand:hover b{animation:glitch .45s steps(2) 1}
+@keyframes glitch{0%{text-shadow:2px 0 var(--crit),-2px 0 var(--acc2)}50%{text-shadow:-2px 1px var(--crit),2px -1px var(--acc2);transform:translateX(1px)}100%{text-shadow:none}}
+/* radar chart + severity bar */
+.radar{margin:4px auto 10px;max-width:330px}
+.radar svg{width:100%;height:auto;display:block;overflow:visible}
+.rd-grid{fill:none;stroke:var(--line2);stroke-width:1}
+.rd-axis{stroke:var(--line);stroke-width:1}
+.rd-area{fill:rgba(51,224,207,.22);stroke:var(--acc);stroke-width:2;stroke-linejoin:round;transform-origin:130px 112px;animation:rdgrow .9s cubic-bezier(.2,.8,.2,1) both}
+.rd-dot{fill:var(--acc)}.rd-dot.bad{fill:var(--high)}
+.rd-lbl{font:10px var(--mono);fill:var(--mut)}
+@keyframes rdgrow{from{transform:scale(.05);opacity:0}to{transform:scale(1);opacity:1}}
+.sevbar{display:flex;height:6px;border-radius:6px;overflow:hidden;gap:2px;margin:12px 0 2px;max-width:420px}
+.sevbar i{display:block;transform-origin:left;animation:rdgrow .8s ease both}
+.sevbar .critical{background:var(--crit)}.sevbar .high{background:var(--high)}.sevbar .medium{background:var(--med)}.sevbar .low{background:var(--low)}
+@media print{#globe{display:none}}
+.radar{direction:ltr}

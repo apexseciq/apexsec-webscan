@@ -254,6 +254,19 @@ async function runScan() {
 }
 
 // ---------- report
+const RADAR_KEYS = ["transport", "headers", "cookies", "content", "exposure", "config", "email"];
+function renderRadar(d) {
+  const cx = 130, cy = 112, R = 78, n = RADAR_KEYS.length;
+  const pt = (i, r) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const poly = (f) => RADAR_KEYS.map((k, i) => pt(i, R * f(k)).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const val = (k) => (d.categories[k] ? d.categories[k].score : 100) / 100;
+  let g = [0.25, 0.5, 0.75, 1].map((f) => `<polygon points="${poly(() => f)}" class="rd-grid"/>`).join("");
+  g += RADAR_KEYS.map((k, i) => { const [x, y] = pt(i, R); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rd-axis"/>`; }).join("");
+  g += `<polygon points="${poly(val)}" class="rd-area"/>`;
+  g += RADAR_KEYS.map((k, i) => { const [x, y] = pt(i, R * val(k)); const bad = val(k) < 0.8; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" class="rd-dot${bad ? " bad" : ""}"/>`; }).join("");
+  g += RADAR_KEYS.map((k, i) => { const [x, y] = pt(i, R + 15); const a = x < cx - 6 ? "end" : x > cx + 6 ? "start" : "middle"; return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${a}" class="rd-lbl">${esc(t("cats")[k] || k)}</text>`; }).join("");
+  $("radar").innerHTML = `<svg viewBox="0 0 260 226" role="img" aria-label="${esc(t("catsT"))}">${g}</svg>`;
+}
 function renderReport(d) {
   $("report").classList.remove("hidden");
   if (window.fxCount) window.fxCount($("score"), d.score); else $("score").textContent = d.score;
@@ -284,6 +297,11 @@ function renderReport(d) {
     chips.appendChild(b);
   });
 
+  // severity distribution bar
+  const total = SEVS.reduce((a, k) => a + d.counts[k], 0);
+  $("sevbar").innerHTML = total ? SEVS.map((k) => d.counts[k] ? `<i class="${k}" style="flex:${d.counts[k]}"></i>` : "").join("") : "";
+  renderRadar(d);
+
   const banner = $("deep-banner");
   banner.className = "banner " + (d.meta.deep ? "good" : "");
   banner.textContent = d.meta.deep ? t("deepOn") : t("deepOff");
@@ -295,7 +313,7 @@ function renderReport(d) {
     row.innerHTML = `<span>${esc(t("cats")[k] || k)}</span><div class="track"><i style="width:${v.score}%;background:${scoreColor(v.score)}"></i></div><b>${v.score}</b>`;
     cats.appendChild(row);
   });
-  $("cats-card").classList.toggle("hidden", !Object.keys(d.categories).length);
+  $("cats-card").classList.remove("hidden");
 
   // roadmap
   const road = $("road"); road.innerHTML = "";

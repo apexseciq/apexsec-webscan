@@ -122,4 +122,60 @@
       el.classList.add("rv"); el.style.transitionDelay = (i % 3) * 90 + "ms"; io.observe(el);
     });
   }
+
+  // ---- wireframe globe with pulsing nodes (decorative; wide screens only, fixed at the margin)
+  const gv = $("globe");
+  if (gv && !reduce && innerWidth >= 1500 && (navigator.hardwareConcurrency || 4) > 2) {
+    const ctx = gv.getContext("2d"), S = 340, dpr = Math.min(devicePixelRatio || 1, 2);
+    gv.width = gv.height = S * dpr; gv.style.width = gv.style.height = S + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rad = (d) => (d * Math.PI) / 180, pts = [];
+    for (let lat = -80; lat <= 80; lat += 8) { const step = 8 / Math.max(Math.cos(rad(lat)), 0.2); for (let lon = 0; lon < 360; lon += step) pts.push([lat, lon]); }
+    const nodes = [[33, 44], [51, 10], [35, 139], [-23, -46], [40, -74], [-33, 151], [25, 55], [1, 103]];
+    const arcs = [[0, 1], [0, 2], [1, 4], [6, 0], [7, 5], [3, 4], [2, 5]];
+    const proj = (lat, lon, rot, k = 1) => {
+      const la = rad(lat), lo = rad(lon + rot);
+      const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+      return [S / 2 + x * (S / 2 - 12) * k, S / 2 - y * (S / 2 - 12) * k, z];
+    };
+    let rot = 0, run = true;
+    document.addEventListener("visibilitychange", () => { run = !document.hidden; if (run) requestAnimationFrame(frame); });
+    function frame(t) {
+      if (!run) return;
+      requestAnimationFrame(frame);
+      rot += 0.18;
+      const light = document.documentElement.dataset.theme === "light", c = light ? "10,157,144" : "51,224,207";
+      ctx.clearRect(0, 0, S, S);
+      ctx.strokeStyle = `rgba(${c},.25)`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 12, 0, 7); ctx.stroke();
+      for (const [la, lo] of pts) { const [x, y, z] = proj(la, lo, rot); if (z <= 0) continue; ctx.fillStyle = `rgba(${c},${0.12 + z * 0.5})`; ctx.fillRect(x, y, 1.6, 1.6); }
+      ctx.lineWidth = 1.2;
+      arcs.forEach(([a, b], i) => {
+        const A = nodes[a], B = nodes[b], N = 28, prog = ((t / 2200 + i * 0.37) % 1);
+        ctx.beginPath(); let started = false;
+        for (let k = 0; k <= N * prog; k++) {
+          const f = k / N, lat = A[0] + (B[0] - A[0]) * f, lon = A[1] + (B[1] - A[1]) * f, lift = 1 + Math.sin(Math.PI * f) * 0.16;
+          const [x, y, z] = proj(lat, lon, rot, lift);
+          if (z < 0) { started = false; continue; }
+          started ? ctx.lineTo(x, y) : ctx.moveTo(x, y); started = true;
+        }
+        ctx.strokeStyle = `rgba(59,130,246,${light ? .7 : .85})`; ctx.stroke();
+      });
+      nodes.forEach(([la, lo], i) => {
+        const [x, y, z] = proj(la, lo, rot); if (z <= 0) return;
+        const p = ((t / 1400 + i * 0.3) % 1);
+        ctx.fillStyle = `rgba(${c},1)`; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill();
+        ctx.strokeStyle = `rgba(${c},${1 - p})`; ctx.beginPath(); ctx.arc(x, y, 3 + p * 11, 0, 7); ctx.stroke();
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---- cursor spotlight on cards
+  if (!reduce) document.addEventListener("pointermove", (e) => {
+    const el = e.target.closest && e.target.closest(".card, .feat, .st, .mode");
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px");
+  }, { passive: true });
 })();
