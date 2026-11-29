@@ -100,8 +100,6 @@ def api_scan():
     if not isinstance(g, tuple) or len(g) != 2 or not isinstance(g[0], dict):
         return g
     data, url = g
-    if not data.get("authorized"):
-        return jsonify(ok=False, error="consent"), 403
     mode = "fix" if data.get("mode") == "fix" else "detect"
     res = run_scan(url, mode, bool(data.get("deep")))
     if not res.get("ok", True):

@@ -202,7 +202,6 @@ async function runScan() {
   $("error").classList.add("hidden"); $("report").classList.add("hidden");
   const url = $("url").value.trim();
   if (!url) return showErr("url");
-  if (!$("auth").checked) return showErr("consent");
   $("scan-btn").disabled = true;
   $("progress").classList.remove("hidden");
   let i = 0;
