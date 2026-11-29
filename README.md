@@ -1,36 +1,31 @@
 # ApexSec WebScan
 
-ماسح أمني ذكي غير تدخّلي + اكتشاف الثغرات ومعالجتها. موديول يندمج وية منصة ApexSec.
+Non-intrusive website security scanner with **detection** and **remediation** (Arabic / English).
 
-## شنو يسوي
-- يفحص **المواقع اللي تملكها أو عندك إذن بفحصها** فقط (خطوة تأكيد إلزامية).
-- فحوصات غير تدخّلية: شهادة TLS، security headers، أعلام الكوكيز، إعادة توجيه HTTPS، ملفات حساسة مكشوفة، كشف إصدارات.
-- لكل ثغرة: شرح + درجة خطورة + **الحل والكود المصحّح**.
-- حماية SSRF (يمنع فحص العناوين الداخلية)، rate limiting، timeouts.
+## What it checks
+- **Transport:** TLS validity/expiry, legacy TLS 1.0/1.1, HTTP→HTTPS redirect
+- **Headers:** HSTS, CSP (with weakness analysis), clickjacking, nosniff, referrer/permissions, CORS misconfig
+- **Cookies:** Secure / HttpOnly / SameSite (severity depends on whether the cookie looks like a session)
+- **Content:** mixed content, insecure forms, missing SRI, outdated jQuery/Bootstrap/AngularJS/Lodash/Moment
+- **Email:** SPF / DMARC
+- **Deep scan (after domain-ownership proof):** exposed `.env`/`.git`/backups, debug consoles, directory listing, API docs, risky HTTP methods
 
-## التشغيل محلياً
-```bash
+## Scoring
+CVSS-style base score per finding × confidence → combined with rank discounts (worst issue counts fully):
+`score = 100 · Π(1 − w_k · d_k)`, `w = cvss/10 · 0.6 · confidence`. See `scanner/engine.py`.
+Report includes category scores, a prioritized fix roadmap and projected score after the top-3 fixes.
+
+## Run locally
+```
 pip install -r requirements.txt
-python app.py
-# افتح http://localhost:5000
+python app.py        # http://localhost:5000
+python -m unittest tests.test_engine
 ```
 
-## النشر على Render
-- ارفع المجلد على GitHub.
-- Render → New → Blueprint، أو خدمة Web جديدة:
-  - Build: `pip install -r requirements.txt`
-  - Start: `gunicorn app:app --timeout 120 --workers 2`
-- أو استخدم `render.yaml` الموجود مباشرة.
+## Deploy
+Render: `render.yaml` included (set `SECRET_KEY`). Start command: `gunicorn app:app --timeout 120 --workers 2 --threads 4`.
 
-## الدمج وية ApexSec الحالي
-- انسخ مجلد `scanner/` داخل مشروعك.
-- أضف route `/api/scan` من `app.py` إلى تطبيقك الحالي.
-- أضف صفحة `templates/index.html` كتبويب "فحص المواقع".
-
-## التطوير القادم (اختياري)
-- `scanner/remediation.py → explain_with_ai()`: اربط Anthropic API لشرح عربي/إنكليزي ذكي.
-- أضف urlscan.io / VirusTotal للجهة الدفاعية.
-- احفظ تقارير الفحص بقاعدة بيانات لحساب المستخدمين.
-
-## حدود الاستخدام
-الأداة للفحص الذاتي المصرّح به فقط. ممنوع فحص أنظمة الآخرين بدون إذن رسمي.
+## Safety
+SSRF guard on every request and redirect hop, rate limiting, ownership verification for deep checks.
+`APEXSEC_ALLOW_LOCAL=1` disables the SSRF guard for local tests only — never set it in production.
+Only scan sites you own or are authorized to test.

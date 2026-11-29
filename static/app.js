@@ -1,67 +1,123 @@
 const $ = (id) => document.getElementById(id);
 const T = {
   ar: {
-    tag: "ماسح الثغرات", online: "الخدمة تعمل",
-    h1: "اكتشف ثغرات موقعك وعالجها بدقة عالية",
-    sub: "فحص أمني ذكي غير تدخّلي: يكشف نقاط الضعف، يشرحها بالعربي والإنكليزي، ويعطيك الحل والكود الجاهز.",
-    m1t: "كشف الثغرات", m1d: "تقرير دقيق بالثغرات مع الأدلة ودرجة الثقة",
+    tag: "ماسح الثغرات", online: "الخدمة تعمل", navHow: "كيف يعمل", navFaq: "الأسئلة الشائعة",
+    pill: "تقييم أمني بمعايير CVSS و OWASP",
+    h1: "اكتشف ثغرات موقعك وعالجها بدقة احترافية",
+    sub: "فحص أمني ذكي غير تدخّلي: يكشف نقاط الضعف بأدلة وتقييم مخاطر، ويعطيك خطة إصلاح مرتّبة بالأولوية مع الكود الجاهز.",
+    tr1: "غير تدخّلي", tr2: "تقييم CVSS", tr3: "عربي / English", tr4: "بدون تسجيل",
+    m1t: "كشف الثغرات", m1d: "تقرير دقيق مع الأدلة ودرجة الثقة والخطورة",
     m2t: "كشف ومعالجة", m2d: "كل ثغرة معها الحل وكود جاهز (Nginx / Apache / Node / Flask)",
     target: "رابط الموقع", scan: "ابدأ الفحص",
     consent: "أؤكد أنني أملك هذا الموقع أو لدي إذن رسمي بفحصه.",
-    deepT: "فحص عميق (أدق)", deepD: "يتطلب إثبات ملكية النطاق — يفحص الملفات الحساسة المكشوفة وطرق HTTP.",
+    deepT: "فحص عميق (أدق)", deepD: "يتطلب إثبات ملكية النطاق — يفحص الملفات الحساسة، واجهات debug، وطرق HTTP.",
     vHow: "لإثبات ملكيتك، افعل أحد الأمرين ثم اضغط تحقق:",
     vA: "الخيار 1 — أنشئ ملفاً على موقعك بهذا المسار ومحتواه الرمز:", vB: "الخيار 2 — أضف هذا الوسم داخل <head> في الصفحة الرئيسية:",
     vCheck: "تحقق من الملكية", vOk: "✔ تم التحقق من الملكية", vNo: "✖ لم يتم العثور على الرمز بعد",
     note: "الفحص غير تدخّلي: لا حقن ولا اختراق، يقرأ فقط ما يعرضه الخادم علناً. ممنوع فحص مواقع الآخرين دون إذن.",
-    steps: ["جارٍ التحقق من الهدف…", "قراءة ترويسات الأمان…", "فحص شهادة TLS…", "تحليل الكوكيز والمحتوى…", "فحص الملفات الحساسة…", "حساب الدرجة وبناء التقرير…"],
+    recent: "آخر الفحوصات",
+    steps: ["جارٍ التحقق من الهدف…", "قراءة ترويسات الأمان…", "فحص شهادة TLS والبروتوكولات…", "تحليل الكوكيز والمكتبات والمحتوى…", "فحص سجلات DNS والبريد…", "حساب المخاطر وبناء خطة الإصلاح…"],
     score: "درجة الأمان", grades: { A: "ممتاز", B: "جيد", C: "مقبول", D: "ضعيف", F: "حرج" },
-    high: "عالية", medium: "متوسطة", low: "منخفضة", conf: { high: "ثقة عالية", medium: "ثقة متوسطة", low: "ثقة منخفضة" },
+    risk: { critical: "مستوى الخطر: حرج", high: "مستوى الخطر: مرتفع", moderate: "مستوى الخطر: متوسط", low: "مستوى الخطر: منخفض" },
+    riskText: {
+      critical: "يوجد ثغرات حرجة قد تُستغل مباشرة. يُنصح بمعالجتها فوراً قبل أي شيء آخر.",
+      high: "توجد مشاكل مهمة تحتاج معالجة قريبة لتقليل فرصة الاستغلال.",
+      moderate: "الوضع مقبول لكن هناك تحسينات أمنية مهمة يمكن تطبيقها بسهولة.",
+      low: "الموقع بحالة أمنية جيدة. تابع المراجعة الدورية.",
+    },
+    critical: "حرجة", high: "عالية", medium: "متوسطة", low: "منخفضة",
+    conf: { high: "ثقة عالية", medium: "ثقة متوسطة", low: "ثقة منخفضة" },
     evidence: "الدليل", fix: "الحل", exJson: "تصدير JSON", exPrint: "طباعة / PDF", copy: "نسخ", copied: "تم ✔",
     clean: "🎉 لا توجد ثغرات ظاهرة — الموقع اجتاز كل الفحوصات.",
+    findingsT: "الثغرات المكتشفة", showing: "المعروض",
     deepOn: "✔ تم الفحص العميق (الملكية موثّقة).", deepOff: "ملاحظة: تم الفحص السطحي فقط. للفحص العميق أثبت ملكية النطاق.",
     fixpackT: "حزمة الإصلاح الجاهزة", fixpackD: "انسخ هذا الكود مرة واحدة ليعالج كل ترويسات الأمان الناقصة:",
+    catsT: "الدرجة حسب الفئة",
+    cats: { transport: "النقل والتشفير", headers: "ترويسات الأمان", cookies: "الكوكيز", content: "المحتوى", exposure: "التعرّض", config: "الإعدادات", email: "حماية البريد" },
+    roadT: "خطة الإصلاح بالأولوية", roadSub: "رتّبناها حسب الأثر على الدرجة مقابل صعوبة التنفيذ. بعد إصلاح أول 3 ستصبح درجتك تقريباً:",
+    effort: { easy: "سهل", medium: "متوسط", hard: "صعب" },
+    techT: "التفاصيل التقنية",
+    kv: { url: "الرابط النهائي", status: "حالة HTTP", redirects: "عدد التحويلات", tls: "إصدار TLS", cert: "صلاحية الشهادة", issuer: "جهة الإصدار", mail: "نطاق البريد", at: "وقت الفحص" },
+    days: "يوم",
+    howT: "كيف يعمل", s1t: "أدخل رابط موقعك", s1d: "وأكّد أنك المالك أو لديك إذن.",
+    s2t: "نحلّل بأمان", s2d: "ترويسات، TLS، كوكيز، مكتبات، DNS، وملفات مكشوفة (بعد إثبات الملكية).",
+    s3t: "تستلم خطة الإصلاح", s3d: "تقرير بالأدلة والأولويات وكود جاهز للنسخ.",
+    faqT: "الأسئلة الشائعة",
+    q1: "هل الفحص يؤذي موقعي؟", a1: "لا. الفحص غير تدخّلي: نقرأ فقط ما يعرضه الخادم علناً (ترويسات، شهادة، صفحات عامة). لا نرسل حقن ولا هجمات.",
+    q2: "لماذا أحتاج إثبات الملكية؟", a2: "الفحص العميق يختبر مسارات حساسة، لذلك نشترط أن تثبت أنك صاحب النطاق بملف أو وسم بسيط، حتى لا تُستخدم الأداة ضد مواقع الآخرين.",
+    q3: "كيف تُحسب الدرجة؟", a3: "لكل ثغرة تقييم CVSS ودرجة ثقة. نجمعها بنموذج مخاطر يعطي الثغرة الأخطر وزناً كاملاً والبقية وزناً متناقصاً، فتبقى الدرجة بين 0 و 100.",
+    q4: "ماذا عن الإنذارات الكاذبة؟", a4: "نتحقق من محتوى الملفات المكشوفة (مثل صيغة .env) لا من رمز الحالة فقط، ونتجاهل صفحات 404 المموّهة، ونعرض درجة ثقة لكل نتيجة.",
     errors: { rate: "طلبات كثيرة، حاول بعد دقيقة.", url: "اكتب رابط الموقع.", consent: "يجب تأكيد الملكية أو الإذن قبل الفحص.",
-      blocked: "هذا الهدف غير مسموح فحصه", net: "تعذّر الاتصال بالخادم." },
+      blocked: "هذا الهدف غير مسموح فحصه", net: "تعذّر الاتصال بالخادم.", busy: "الخدمة مشغولة، حاول بعد قليل." },
     f1t: "دقة عالية", f1d: "نتحقق من محتوى الملفات لا من رمز الحالة فقط — لتقليل الإنذارات الكاذبة.",
     f2t: "ثنائي اللغة", f2d: "كل ثغرة وحلّها بالعربية والإنكليزية.",
     f3t: "آمن ومسؤول", f3d: "فحص غير تدخّلي مع إثبات ملكية للفحص العميق.",
-    foot: "ApexSec — أداة فحص أمني مصرّح به. غير مخصصة لمهاجمة أنظمة الآخرين.", target_s: "الهدف",
+    foot: "ApexSec — أداة فحص أمني مصرّح به. غير مخصصة لمهاجمة أنظمة الآخرين.",
   },
   en: {
-    tag: "VULN SCANNER", online: "Service online",
-    h1: "Find your website's vulnerabilities and fix them — accurately",
-    sub: "Smart non-intrusive security scan: detects weaknesses, explains them in Arabic & English, and gives you ready-to-use fixes.",
-    m1t: "Detect vulnerabilities", m1d: "Precise report with evidence and confidence level",
+    tag: "VULN SCANNER", online: "Service online", navHow: "How it works", navFaq: "FAQ",
+    pill: "Security assessment aligned with CVSS & OWASP",
+    h1: "Find your website's vulnerabilities and fix them — professionally",
+    sub: "Smart non-intrusive scan: detects weaknesses with evidence and risk scoring, and gives you a prioritized fix plan with ready-to-use code.",
+    tr1: "Non-intrusive", tr2: "CVSS scoring", tr3: "Arabic / English", tr4: "No sign-up",
+    m1t: "Detect vulnerabilities", m1d: "Precise report with evidence, severity and confidence",
     m2t: "Detect & fix", m2d: "Every issue comes with a fix and ready code (Nginx / Apache / Node / Flask)",
     target: "Website URL", scan: "Start scan",
     consent: "I confirm I own this website or have explicit permission to test it.",
-    deepT: "Deep scan (more accurate)", deepD: "Requires domain-ownership proof — checks exposed sensitive files and HTTP methods.",
+    deepT: "Deep scan (more accurate)", deepD: "Requires domain-ownership proof — checks sensitive files, debug interfaces and HTTP methods.",
     vHow: "To prove ownership, do ONE of the following, then press Verify:",
     vA: "Option 1 — create a file on your site at this path containing the token:", vB: "Option 2 — add this tag inside <head> of your homepage:",
     vCheck: "Verify ownership", vOk: "✔ Ownership verified", vNo: "✖ Token not found yet",
     note: "Non-intrusive: no injection or exploitation; it only reads what your server publicly returns. Never scan sites you don't own.",
-    steps: ["Validating target…", "Reading security headers…", "Inspecting TLS certificate…", "Analyzing cookies & content…", "Probing sensitive files…", "Scoring and building report…"],
+    recent: "Recent scans",
+    steps: ["Validating target…", "Reading security headers…", "Inspecting TLS certificate & protocols…", "Analyzing cookies, libraries & content…", "Checking DNS & email records…", "Scoring risk and building fix plan…"],
     score: "Security score", grades: { A: "Excellent", B: "Good", C: "Fair", D: "Weak", F: "Critical" },
-    high: "High", medium: "Medium", low: "Low", conf: { high: "High confidence", medium: "Medium confidence", low: "Low confidence" },
+    risk: { critical: "Risk level: CRITICAL", high: "Risk level: HIGH", moderate: "Risk level: MODERATE", low: "Risk level: LOW" },
+    riskText: {
+      critical: "Critical flaws that may be directly exploitable. Fix these first, before anything else.",
+      high: "Important issues that should be fixed soon to reduce the chance of exploitation.",
+      moderate: "Acceptable posture, but several worthwhile hardening steps are easy to apply.",
+      low: "The site is in good shape. Keep reviewing periodically.",
+    },
+    critical: "Critical", high: "High", medium: "Medium", low: "Low",
+    conf: { high: "High confidence", medium: "Medium confidence", low: "Low confidence" },
     evidence: "Evidence", fix: "Fix", exJson: "Export JSON", exPrint: "Print / PDF", copy: "Copy", copied: "Done ✔",
     clean: "🎉 No visible vulnerabilities — the site passed all checks.",
+    findingsT: "Findings", showing: "Showing",
     deepOn: "✔ Deep scan completed (ownership verified).", deepOff: "Note: surface scan only. Verify domain ownership for a deep scan.",
     fixpackT: "Ready-made fix pack", fixpackD: "Copy this once to fix all missing security headers:",
+    catsT: "Score by category",
+    cats: { transport: "Transport & TLS", headers: "Security headers", cookies: "Cookies", content: "Content", exposure: "Exposure", config: "Configuration", email: "Email security" },
+    roadT: "Prioritized fix roadmap", roadSub: "Ranked by score impact versus effort. After fixing the top 3, your score would be about:",
+    effort: { easy: "Easy", medium: "Medium", hard: "Hard" },
+    techT: "Technical details",
+    kv: { url: "Final URL", status: "HTTP status", redirects: "Redirects", tls: "TLS version", cert: "Certificate validity", issuer: "Issuer", mail: "Mail domain", at: "Scanned at" },
+    days: "days",
+    howT: "How it works", s1t: "Enter your site URL", s1d: "and confirm you own it or have permission.",
+    s2t: "We analyze safely", s2d: "Headers, TLS, cookies, libraries, DNS and exposed files (after ownership proof).",
+    s3t: "Get your fix plan", s3d: "A report with evidence, priorities and copy-ready code.",
+    faqT: "FAQ",
+    q1: "Will the scan harm my site?", a1: "No. It is non-intrusive: we only read what your server publicly returns (headers, certificate, public pages). No injection or attacks are sent.",
+    q2: "Why do I need to prove ownership?", a2: "The deep scan probes sensitive paths, so we require a simple file or meta-tag proof that you own the domain, preventing misuse against other people's sites.",
+    q3: "How is the score calculated?", a3: "Each finding has a CVSS score and a confidence level. We combine them with a risk model where the worst issue counts fully and the rest progressively less, keeping the score between 0 and 100.",
+    q4: "What about false positives?", a4: "We validate the content of exposed files (e.g. .env syntax), ignore disguised 404 pages, and show a confidence level on every result.",
     errors: { rate: "Too many requests, retry in a minute.", url: "Enter a website URL.", consent: "You must confirm ownership/permission first.",
-      blocked: "This target is not allowed", net: "Could not reach the server." },
+      blocked: "This target is not allowed", net: "Could not reach the server.", busy: "Service is busy, try again shortly." },
     f1t: "High accuracy", f1d: "We validate file contents, not just status codes — fewer false positives.",
     f2t: "Bilingual", f2d: "Every finding and fix in Arabic and English.",
     f3t: "Safe & responsible", f3d: "Non-intrusive scan; ownership proof required for deep checks.",
-    foot: "ApexSec — authorized security assessment tool. Not for attacking systems you don't own.", target_s: "Target",
+    foot: "ApexSec — authorized security assessment tool. Not for attacking systems you don't own.",
   },
 };
 
 let lang = "ar", mode = "detect", last = null, sevFilter = null, verified = false;
-try { lang = localStorage.getItem("lang") || (navigator.language || "").startsWith("ar") ? "ar" : "en"; } catch (e) {}
-try { const s = localStorage.getItem("lang"); if (s) lang = s; } catch (e) {}
+try { const s = localStorage.getItem("lang"); lang = s || ((navigator.language || "").startsWith("ar") ? "ar" : "en"); } catch (e) {}
 
 const t = (k) => T[lang][k];
 const esc = (s) => { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; };
+const SEVS = ["critical", "high", "medium", "low"];
+const SEV_COLOR = { critical: "var(--crit)", high: "var(--high)", medium: "var(--med)", low: "var(--low)" };
+const scoreColor = (n) => (n >= 80 ? "var(--ok)" : n >= 50 ? "var(--med)" : n >= 30 ? "var(--high)" : "var(--crit)");
 
 function applyLang() {
   document.documentElement.lang = lang;
@@ -70,9 +126,8 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   try { localStorage.setItem("lang", lang); } catch (e) {}
   if (last) renderReport(last);
-  updateVerifyStatus();
+  updateVerifyStatus(); renderHistory();
 }
-
 $("lang-btn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; applyLang(); };
 document.querySelectorAll(".mode").forEach((b) => (b.onclick = () => {
   document.querySelectorAll(".mode").forEach((x) => x.classList.remove("active"));
@@ -80,14 +135,39 @@ document.querySelectorAll(".mode").forEach((b) => (b.onclick = () => {
 }));
 
 async function api(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  return r.json().catch(() => ({ ok: false, error: "net" }));
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: "net" }; }
 }
 const showErr = (code, detail) => {
-  const msg = T[lang].errors[code] || code;
-  $("error").textContent = msg + (detail ? ` (${detail})` : "");
+  $("error").textContent = (T[lang].errors[code] || code) + (detail ? ` (${detail})` : "");
   $("error").classList.remove("hidden");
 };
+
+// ---------- history (local to the browser)
+function getHist() { try { return JSON.parse(localStorage.getItem("hist") || "[]"); } catch (e) { return []; } }
+function saveHist(d) {
+  try {
+    const h = getHist().filter((x) => x.url !== d.target);
+    h.unshift({ url: d.target, score: d.score, at: d.scanned_at });
+    localStorage.setItem("hist", JSON.stringify(h.slice(0, 5)));
+  } catch (e) {}
+  renderHistory();
+}
+function renderHistory() {
+  const box = $("history"), h = getHist();
+  if (!h.length) return box.classList.add("hidden");
+  box.classList.remove("hidden");
+  box.innerHTML = `<b>${esc(t("recent"))}</b>`;
+  h.forEach((x) => {
+    const b = document.createElement("button");
+    b.className = "hist";
+    b.innerHTML = `<em style="color:${scoreColor(x.score)}">${x.score}</em>${esc(x.url.replace(/^https?:\/\//, "").slice(0, 38))}`;
+    b.onclick = () => { $("url").value = x.url; $("url").focus(); };
+    box.appendChild(b);
+  });
+}
 
 // ---------- ownership verification
 $("deep").onchange = async () => {
@@ -127,14 +207,14 @@ async function runScan() {
   $("progress").classList.remove("hidden");
   let i = 0;
   const step = () => { $("step").textContent = "› " + t("steps")[Math.min(i, 5)]; $("bar-fill").style.width = Math.min(92, 12 + i * 16) + "%"; i++; };
-  step(); const timer = setInterval(step, 1100);
+  step(); const timer = setInterval(step, 1300);
   const d = await api("/api/scan", { url, mode, authorized: true, deep: $("deep").checked });
   clearInterval(timer);
   $("bar-fill").style.width = "100%";
   setTimeout(() => $("progress").classList.add("hidden"), 350);
   $("scan-btn").disabled = false;
   if (!d.ok) return showErr(d.error, d.detail);
-  last = d; sevFilter = null; renderReport(d);
+  last = d; sevFilter = null; saveHist(d); renderReport(d);
   $("report").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -145,23 +225,44 @@ function renderReport(d) {
   $("grade").textContent = `${d.grade} · ${t("grades")[d.grade]}`;
   const fill = $("ring-fill");
   fill.style.strokeDashoffset = 326.7 * (1 - d.score / 100);
-  fill.style.stroke = d.score >= 80 ? "var(--ok)" : d.score >= 50 ? "var(--med)" : "var(--high)";
+  fill.style.stroke = scoreColor(d.score);
   $("sum-title").textContent = t("score");
-  $("meta").textContent = `${d.target}  [HTTP ${d.meta.status}]` + (d.meta.tls ? `  ${d.meta.tls}` : "");
+  const rk = $("risk"); rk.className = "risk " + d.risk; rk.textContent = t("risk")[d.risk];
+  $("sum-text").textContent = t("riskText")[d.risk];
+  $("meta").textContent = `${d.target}  [HTTP ${d.meta.status}]`;
+  $("print-meta").textContent = `${d.target} · ${d.scanned_at}`;
 
   const chips = $("chips"); chips.innerHTML = "";
-  [["high", "h"], ["medium", "m"], ["low", "l"]].forEach(([s, c]) => {
+  SEVS.forEach((s) => {
     const b = document.createElement("button");
-    b.className = `chip ${c}` + (sevFilter === s ? " on" : "");
+    b.className = `chip ${s[0]}` + (sevFilter === s ? " on" : "");
     b.innerHTML = `<b>${d.counts[s]}</b>${esc(t(s))}`;
     b.onclick = () => { sevFilter = sevFilter === s ? null : s; renderReport(d); };
     chips.appendChild(b);
   });
 
   const banner = $("deep-banner");
-  banner.classList.remove("hidden");
   banner.className = "banner " + (d.meta.deep ? "good" : "");
   banner.textContent = d.meta.deep ? t("deepOn") : t("deepOff");
+
+  // categories
+  const cats = $("cats"); cats.innerHTML = "";
+  Object.entries(d.categories).forEach(([k, v]) => {
+    const row = document.createElement("div"); row.className = "cat";
+    row.innerHTML = `<span>${esc(t("cats")[k] || k)}</span><div class="track"><i style="width:${v.score}%;background:${scoreColor(v.score)}"></i></div><b>${v.score}</b>`;
+    cats.appendChild(row);
+  });
+  $("cats-card").classList.toggle("hidden", !Object.keys(d.categories).length);
+
+  // roadmap
+  const road = $("road"); road.innerHTML = "";
+  $("road-sub").textContent = `${t("roadSub")} ${d.score_after_top3}`;
+  d.roadmap.forEach((r) => {
+    const el = document.createElement("div"); el.className = "rd";
+    el.innerHTML = `<span class="gain">+${r.gain}</span><span class="t">${esc(r.title[lang])}</span><span class="eff">${esc(t("effort")[r.effort])}</span>`;
+    road.appendChild(el);
+  });
+  $("road-card").classList.toggle("hidden", !d.roadmap.length);
 
   const fp = $("fixpack");
   if (d.fixpack) {
@@ -170,10 +271,18 @@ function renderReport(d) {
     fp.appendChild(codeTabs(d.fixpack));
   } else fp.classList.add("hidden");
 
+  $("find-title").textContent = `${t("findingsT")} (${d.findings.length})`;
   const wrap = $("findings"); wrap.innerHTML = "";
-  const list = d.findings.filter((f) => !sevFilter || f.severity === sevFilter);
-  if (!d.findings.length) { wrap.innerHTML = `<div class="card ok-card">${esc(t("clean"))}</div>`; return; }
-  list.forEach((f, idx) => wrap.appendChild(findingEl(f, idx === 0)));
+  if (!d.findings.length) { wrap.innerHTML = `<div class="card ok-card">${esc(t("clean"))}</div>`; }
+  else d.findings.filter((f) => !sevFilter || f.severity === sevFilter).forEach((f, idx) => wrap.appendChild(findingEl(f, idx === 0)));
+
+  // technical details
+  const m = d.meta, kv = t("kv"), rows = [
+    [kv.url, d.target], [kv.status, m.status], [kv.redirects, m.redirects], [kv.tls, m.tls],
+    [kv.cert, m.cert_days_left != null ? `${m.cert_days_left} ${t("days")}` : null], [kv.issuer, m.cert_issuer],
+    [kv.mail, m.dns && m.dns.mail_domain], [kv.at, d.scanned_at],
+  ].filter((r) => r[1] !== null && r[1] !== undefined && r[1] !== "");
+  $("tech-body").innerHTML = `<div class="kv">${rows.map((r) => `<span>${esc(r[0])}</span><b>${esc(String(r[1]))}</b>`).join("")}</div>`;
 }
 
 function findingEl(f, open) {
@@ -182,13 +291,16 @@ function findingEl(f, open) {
   const head = document.createElement("div");
   head.className = "f-head";
   head.innerHTML = `<h3>${esc(f.title[lang])}</h3><div class="badges">
+    <span class="badge meta">CVSS ${f.cvss.toFixed(1)}</span>
     <span class="badge conf">${esc(t("conf")[f.confidence])}</span>
     <span class="badge ${f.severity}">${esc(t(f.severity))}</span></div>`;
   head.onclick = () => el.classList.toggle("open");
   const body = document.createElement("div");
   body.className = "f-body";
+  const tags = [f.cwe, f.ref].filter(Boolean).map((x) => `<span class="badge meta">${esc(x)}</span>`).join(" ");
   body.innerHTML = `<p>${esc(f.detail[lang])}</p>` +
-    (f.evidence ? `<div class="ev">${esc(t("evidence"))}: ${esc(f.evidence)}</div>` : "");
+    (f.evidence ? `<div class="ev">${esc(t("evidence"))}: ${esc(f.evidence)}</div>` : "") +
+    (tags ? `<div class="badges tagrow">${tags}</div>` : "");
   if (f.fix) {
     const fb = document.createElement("div");
     fb.className = "fixbox";
@@ -201,7 +313,7 @@ function findingEl(f, open) {
 }
 
 function codeTabs(map) {
-  const pref = ['nginx','apache','express','flask'];
+  const pref = ["nginx", "apache", "express", "flask"];
   const names = Object.keys(map).sort((a, b) => (pref.indexOf(a) + 1 || 9) - (pref.indexOf(b) + 1 || 9));
   const box = document.createElement("div");
   const tabs = document.createElement("div"); tabs.className = "tabs";

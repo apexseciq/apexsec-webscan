@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ApexSec — Web Security Scanner</title>
-<meta name="description" content="Detect and fix website security vulnerabilities / اكتشف ثغرات موقعك وعالجها">
+<title>ApexSec — Web Security Scanner | ماسح أمني للمواقع</title>
+<meta name="description" content="Detect and fix website security vulnerabilities with evidence, CVSS scoring and ready-to-use fixes. اكتشف ثغرات موقعك وعالجها.">
+<meta name="theme-color" content="#070b12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -15,6 +16,10 @@
 
 <header class="topbar">
   <div class="brand"><span class="logo">▲</span><b>ApexSec</b><span class="tag" data-i18n="tag"></span></div>
+  <nav class="nav">
+    <a href="#how" data-i18n="navHow"></a>
+    <a href="#faq" data-i18n="navFaq"></a>
+  </nav>
   <div class="top-actions">
     <span class="live"><i></i><span data-i18n="online"></span></span>
     <button class="lang" id="lang-btn" aria-label="language">EN</button>
@@ -23,8 +28,12 @@
 
 <main>
   <section class="hero">
+    <div class="pill" data-i18n="pill"></div>
     <h1 data-i18n="h1"></h1>
     <p class="sub" data-i18n="sub"></p>
+    <div class="trust">
+      <span data-i18n="tr1"></span><span data-i18n="tr2"></span><span data-i18n="tr3"></span><span data-i18n="tr4"></span>
+    </div>
   </section>
 
   <div class="modes" role="tablist">
@@ -44,12 +53,10 @@
       <input id="url" type="text" inputmode="url" placeholder="https://your-site.com" autocomplete="off" spellcheck="false">
       <button id="scan-btn" class="primary"><span data-i18n="scan"></span></button>
     </div>
-
     <label class="check">
       <input type="checkbox" id="auth">
       <span data-i18n="consent"></span>
     </label>
-
     <div class="deep">
       <label class="check">
         <input type="checkbox" id="deep">
@@ -66,6 +73,7 @@
       </div>
     </div>
     <p class="note" data-i18n="note"></p>
+    <div class="history hidden" id="history"></div>
   </section>
 
   <section class="card progress hidden" id="progress">
@@ -76,13 +84,17 @@
   <section class="card error hidden" id="error"></section>
 
   <section class="report hidden" id="report">
+    <div class="print-head"><b>ApexSec — Security Assessment Report</b><span id="print-meta"></span></div>
+
     <div class="card summary">
       <div class="ring" id="ring">
         <svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" id="ring-fill" cx="60" cy="60" r="52"/></svg>
         <div class="rt"><b id="score">0</b><small id="grade"></small></div>
       </div>
       <div class="sum-body">
+        <div class="risk" id="risk"></div>
         <div class="sum-title" id="sum-title"></div>
+        <p class="sum-text" id="sum-text"></p>
         <div class="sum-meta" id="meta"></div>
         <div class="chips" id="chips"></div>
         <div class="actions">
@@ -93,14 +105,40 @@
     </div>
 
     <div class="banner hidden" id="deep-banner"></div>
+
+    <div class="grid2">
+      <div class="card" id="cats-card"><h3 data-i18n="catsT"></h3><div id="cats"></div></div>
+      <div class="card" id="road-card"><h3 data-i18n="roadT"></h3><p class="mut" id="road-sub"></p><div id="road"></div></div>
+    </div>
+
     <div class="fixpack card hidden" id="fixpack"></div>
+    <h3 class="sec-title" id="find-title"></h3>
     <div class="findings" id="findings"></div>
+
+    <details class="card tech" id="tech"><summary data-i18n="techT"></summary><div id="tech-body"></div></details>
+  </section>
+
+  <section class="section" id="how">
+    <h2 data-i18n="howT"></h2>
+    <div class="steps3">
+      <div class="st"><i>1</i><b data-i18n="s1t"></b><span data-i18n="s1d"></span></div>
+      <div class="st"><i>2</i><b data-i18n="s2t"></b><span data-i18n="s2d"></span></div>
+      <div class="st"><i>3</i><b data-i18n="s3t"></b><span data-i18n="s3d"></span></div>
+    </div>
   </section>
 
   <section class="features">
     <div class="feat"><b data-i18n="f1t"></b><span data-i18n="f1d"></span></div>
     <div class="feat"><b data-i18n="f2t"></b><span data-i18n="f2d"></span></div>
     <div class="feat"><b data-i18n="f3t"></b><span data-i18n="f3d"></span></div>
+  </section>
+
+  <section class="section" id="faq">
+    <h2 data-i18n="faqT"></h2>
+    <details class="faq"><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
+    <details class="faq"><summary data-i18n="q2"></summary><p data-i18n="a2"></p></details>
+    <details class="faq"><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
+    <details class="faq"><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
   </section>
 </main>
 

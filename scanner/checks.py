@@ -78,7 +78,32 @@ def check_tls(url):
         out.append(F("cert-expiring", evidence=f"{days}d", days=days))
     if proto in ("TLSv1", "TLSv1.1", "SSLv3"):
         out.append(F("weak-tls", evidence=proto, proto=proto))
+    else:
+        for name, ver in legacy_tls(host, port):
+            out.append(F("legacy-tls", evidence=f"handshake succeeded with {name}", proto=name))
     return out, meta
+
+
+def legacy_tls(host, port):
+    """Return [(name, version)] of deprecated protocols the server still accepts.
+    Only a successful handshake is reported (never a guess), so no false positives."""
+    found = []
+    for name, ver in (("TLS 1.0", ssl.TLSVersion.TLSv1), ("TLS 1.1", ssl.TLSVersion.TLSv1_1)):
+        try:
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            ctx.minimum_version = ctx.maximum_version = ver
+            try:
+                ctx.set_ciphers("ALL:@SECLEVEL=0")
+            except ssl.SSLError:
+                pass
+            with socket.create_connection((host, port), timeout=5) as raw:
+                with ctx.wrap_socket(raw, server_hostname=host):
+                    found.append((name, ver))
+        except Exception:
+            continue
+    return found
 
 
 # ------------------------------------------------------------------ headers
@@ -204,6 +229,93 @@ def check_html(page):
     return out
 
 
+# --------------------------------------------------------------- libraries
+def _v(txt):
+    try:
+        return tuple(int(x) for x in txt.split(".")[:3])
+    except ValueError:
+        return None
+
+
+LIBS = [
+    # name, regex(version group 1), vulnerable(v)->bool, npm pkg, note(ar/en shared English+Arabic in one)
+    ("jQuery", r"jquery[-.@/](\d+\.\d+\.\d+)", lambda v: v < (3, 5, 0), "jquery",
+     "jQuery < 3.5.0 has XSS flaws (CVE-2020-11022 / CVE-2020-11023)."),
+    ("Bootstrap", r"bootstrap[-.@/](\d+\.\d+\.\d+)", lambda v: v < (3, 4, 1) or (4, 0, 0) <= v < (4, 3, 1), "bootstrap",
+     "Bootstrap versions before 3.4.1 / 4.3.1 have XSS flaws (CVE-2019-8331)."),
+    ("AngularJS", r"angular(?:js)?[-.@/](1\.\d+\.\d+)", lambda v: True, "@angular/core",
+     "AngularJS 1.x reached end-of-life and has unpatched XSS issues (CVE-2022-25869)."),
+    ("Lodash", r"lodash[-.@/](\d+\.\d+\.\d+)", lambda v: v < (4, 17, 21), "lodash",
+     "Lodash < 4.17.21 has command-injection / prototype-pollution flaws (CVE-2021-23337)."),
+    ("Moment.js", r"moment[-.@/](\d+\.\d+\.\d+)", lambda v: v < (2, 29, 4), "moment",
+     "Moment.js < 2.29.4 has a ReDoS flaw (CVE-2022-31129)."),
+]
+
+
+def check_libs(page):
+    html = page.text
+    urls = re.findall(r'<(?:script|link)[^>]+(?:src|href)=["\']([^"\']+)', html, re.I)
+    out, seen = [], set()
+    for name, rx, bad, pkg, note in LIBS:
+        for u in urls:
+            m = re.search(rx, u, re.I)
+            v = _v(m.group(1)) if m else None
+            if v and bad(v) and name not in seen:
+                seen.add(name)
+                out.append(F("outdated-lib", evidence=u[:120], confidence="high", lib=name,
+                             ver=m.group(1), pkg=pkg, note=note))
+    return out
+
+
+# --------------------------------------------------------------- DNS / email
+def _registrable(host):
+    parts = host.lower().split(".")
+    if len(parts) <= 2 or re.fullmatch(r"[\d.]+", host):
+        return host
+    if parts[-2] in ("co", "com", "org", "net", "gov", "edu", "ac") and len(parts[-1]) == 2:
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
+def check_dns(host):
+    try:
+        import dns.resolver
+    except Exception:
+        return [], {}
+    dom = _registrable(host)
+    res = dns.resolver.Resolver()
+    res.lifetime = res.timeout = 4
+
+    def txt(name):
+        try:
+            return ["".join(x.decode() if isinstance(x, bytes) else x for x in r.strings) for r in res.resolve(name, "TXT")]
+        except Exception:
+            return []
+
+    try:
+        has_mx = bool(list(res.resolve(dom, "MX")))
+    except Exception:
+        has_mx = False
+    meta = {"mail_domain": dom, "has_mx": has_mx}
+    if not has_mx:
+        return [], meta
+    out = []
+    spf = [t for t in txt(dom) if t.lower().startswith("v=spf1")]
+    if not spf:
+        out.append(F("spf-missing", evidence=dom))
+    else:
+        m = re.search(r"([+?~-]?)all\b", spf[0])
+        q = m.group(1) if m else ""
+        if m and q in ("+", "", "?"):
+            out.append(F("spf-permissive", evidence=spf[0][:100], policy=(q or "+") + "all"))
+    dm = [t for t in txt("_dmarc." + dom) if t.lower().startswith("v=dmarc1")]
+    if not dm:
+        out.append(F("dmarc-missing", evidence=f"_dmarc.{dom}"))
+    elif re.search(r"\bp=none\b", dm[0], re.I):
+        out.append(F("dmarc-weak", evidence=dm[0][:100]))
+    return out, meta
+
+
 # --------------------------------------------------------------- deep probes
 def _hdr(sess, url, **kw):
     try:
@@ -227,6 +339,18 @@ PROBES = [
     ("/wp-config.php.bak", lambda t, b, h: "DB_PASSWORD" in t, "exp-backup"),
     ("/config.php.bak", lambda t, b, h: "<?php" in t or "password" in t.lower(), "exp-backup"),
     ("/.DS_Store", lambda t, b, h: b[:8] == b"\x00\x00\x00\x01Bud1", "exp-dsstore"),
+    ("/console", lambda t, b, h: "Werkzeug" in t and "console" in t.lower(), "exp-debug"),
+    ("/_profiler/", lambda t, b, h: "Symfony Profiler" in t, "exp-debug"),
+    ("/elmah.axd", lambda t, b, h: "Error Log for" in t, "exp-debug"),
+    ("/.idea/workspace.xml", lambda t, b, h: "<project" in t, "exp-idea"),
+    ("/wp-json/wp/v2/users", lambda t, b, h: t.lstrip().startswith("[") and '"slug"' in t, "exp-wpusers"),
+    ("/xmlrpc.php", lambda t, b, h: "XML-RPC server accepts POST requests only" in t, "exp-xmlrpc"),
+    ("/swagger.json", lambda t, b, h: '"swagger"' in t[:200] or '"openapi"' in t[:200], "exp-openapi"),
+    ("/openapi.json", lambda t, b, h: '"openapi"' in t[:200], "exp-openapi"),
+    ("/v2/api-docs", lambda t, b, h: '"swagger"' in t[:200], "exp-openapi"),
+    ("/uploads/", lambda t, b, h: "Index of /" in t[:400], "dir-listing"),
+    ("/backup/", lambda t, b, h: "Index of /" in t[:400], "dir-listing"),
+    ("/files/", lambda t, b, h: "Index of /" in t[:400], "dir-listing"),
 ]
 
 
@@ -280,6 +404,11 @@ def run_checks(url: str, deep: bool):
     findings += check_headers(page)
     findings += check_cookies(page)
     findings += check_html(page)
+    if "html" in page.headers.get("content-type", "html"):
+        findings += check_libs(page)
+    dns_f, dns_meta = check_dns(urlparse(page.url).hostname or "")
+    findings += dns_f
+    meta.update(dns=dns_meta)
     if urlparse(page.url).scheme == "https":
         try:
             r = fetch(sess, page.url.replace("https://", "http://", 1), follow=False, timeout=6)
