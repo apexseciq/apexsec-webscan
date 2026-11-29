@@ -32,8 +32,24 @@
   </div>
 </header>
 
+<div id="top-progress" aria-hidden="true"></div>
 <main>
   <section class="hero">
+    <div class="hero-text">
+    <div class="term" aria-hidden="true"><span class="tp">$</span><span id="term-txt"></span><i class="caret"></i></div>
+    <div class="pill" data-i18n="pill"></div>
+    <h1 data-i18n="h1"></h1>
+    <p class="sub" data-i18n="sub"></p>
+    <div class="trust">
+      <span data-i18n="tr1"></span><span data-i18n="tr2"></span><span data-i18n="tr3"></span><span data-i18n="tr4"></span>
+    </div>
+    <div class="stats">
+      <div><b data-count="{{ n_checks }}">0</b><span data-i18n="st1"></span></div>
+      <div><b data-count="7">0</b><span data-i18n="st2"></span></div>
+      <div><b data-count="2">0</b><span data-i18n="st3"></span></div>
+    </div>
+    </div>
+    <div class="hero-art" id="hero-art">
     <div class="bot-art" aria-hidden="true">
       <svg viewBox="0 0 260 190" role="img" focusable="false">
         <defs>
@@ -64,22 +80,12 @@
         </g>
       </svg>
     </div>
-    <div class="term" aria-hidden="true"><span class="tp">$</span><span id="term-txt"></span><i class="caret"></i></div>
-    <div class="pill" data-i18n="pill"></div>
-    <h1 data-i18n="h1"></h1>
-    <p class="sub" data-i18n="sub"></p>
-    <div class="trust">
-      <span data-i18n="tr1"></span><span data-i18n="tr2"></span><span data-i18n="tr3"></span><span data-i18n="tr4"></span>
-    </div>
-    <div class="stats">
-      <div><b data-count="{{ n_checks }}">0</b><span data-i18n="st1"></span></div>
-      <div><b data-count="7">0</b><span data-i18n="st2"></span></div>
-      <div><b data-count="2">0</b><span data-i18n="st3"></span></div>
     </div>
   </section>
 
   <div class="ticker" id="ticker" aria-hidden="true"><div class="tk-track" id="tk-track"></div></div>
 
+  <div class="stage">
   <div class="modes" role="tablist">
     <button class="mode active" data-mode="detect" role="tab">
       <span class="mi">🔍</span>
@@ -142,6 +148,7 @@
   </section>
 
   <section class="card error hidden" id="error" role="alert"></section>
+  </div>
 
   <section class="report hidden" id="report">
     <div class="print-head"><b>ApexSec — Security Assessment Report</b><span id="print-meta"></span></div>
@@ -208,6 +215,7 @@
 </main>
 
 <footer><div class="ft-bot2" data-bot="happy"></div><span data-i18n="foot"></span></footer>
+<button class="to-top" id="to-top" type="button" aria-label="top">↑</button>
 <script src="/static/app.js"></script>
 <script src="/static/fx.js" defer></script>
 </body>

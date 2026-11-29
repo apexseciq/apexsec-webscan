@@ -209,4 +209,35 @@
     const r = el.getBoundingClientRect();
     el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px");
   }, { passive: true });
+
+  // ---- scroll progress, back-to-top
+  const bar = $("top-progress"), up = $("to-top");
+  const onScroll = () => {
+    const h = document.documentElement, max = h.scrollHeight - innerHeight, y = scrollY;
+    if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    if (up) up.classList.toggle("show", y > 700);
+  };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  if (up) up.onclick = () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+
+  // ---- 3D tilt of the hero bot following the pointer (fine pointers only)
+  const art = $("hero-art");
+  if (art && !reduce && matchMedia("(pointer:fine)").matches) {
+    const svg = art.querySelector("svg");
+    addEventListener("pointermove", (e) => {
+      const r = art.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      const nx = (e.clientX - (r.left + r.width / 2)) / innerWidth, ny = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+      svg.style.transform = `rotateY(${nx * 22}deg) rotateX(${-ny * 16}deg)`;
+    }, { passive: true });
+  }
+
+  // ---- click ripple on buttons
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".primary, .ghost");
+    if (!b || reduce) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 1.6, s = document.createElement("span");
+    s.className = "rip"; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    b.appendChild(s); setTimeout(() => s.remove(), 650);
+  });
 })();
