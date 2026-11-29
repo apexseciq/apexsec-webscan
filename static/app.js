@@ -11,9 +11,10 @@ const T = {
     target: "اكتب رابط الموقع (مثال: example.com)", scan: "افحص الآن",
     consent: "أؤكد أنني أملك هذا الموقع أو لدي إذن رسمي بفحصه.",
     deepT: "فحص أعمق (للمواقع اللي تملكها فقط)", deepD: "يدور على ملفات خطيرة ممكن تكون مكشوفة بالغلط (مثل ملفات كلمات السر والنسخ الاحتياطية). نطلب منك تثبت أن الموقع موقعك.",
-    vHow: "نحتاج نتأكد أن الموقع موقعك. خطوة وحدة بس: انسخ السطر وألصقه بالصفحة الرئيسية لموقعك، والباقي علينا (نتحقق تلقائياً):",
-    vA: "ما تكدر تعدل كود الصفحة؟ استخدم ملف بدله", vFileHow: "ارفع ملف نصي على موقعك بهذا العنوان، ويكون داخله الرمز اللي تحته فقط:", vB: "انسخ هذا السطر والصقه داخل <head> بالصفحة الرئيسية:",
-    vWrong: "⚠ لقينا سطر التحقق لكن الرمز مختلف — انسخه من هنا من جديد (الرمز يتغير بحسب الرابط)", vCheck: "تحقق", vOk: "✔ تم التحقق من الملكية", vNo: "⏳ بعدنا ما لقينا السطر — بعد ما تنشره راح نتحقق تلقائياً",
+    vTitle: "🔐 أثبت أن الموقع موقعك (دقيقة وحدة)", vS1: "١) انسخ هذا السطر", vS2: "٢) الصقه داخل <head> بالصفحة الرئيسية لموقعك", vS3: "٣) نتحقق تلقائياً — ما تسوي شي",
+    vPlat: "شلون ألصقه؟ (حسب نوع موقعك)", vWP: "WordPress: ثبّت إضافة «Insert Headers and Footers» ثم الصقه في خانة Header.", vWix: "Wix: الإعدادات ← Custom Code ← Add Code ← اختار Head.", vBlog: "Blogger: Theme ← Edit HTML ← الصقه مباشرة بعد وسم <head>.", vShopify: "موقع مبرمج: افتح ملف الصفحة الرئيسية (index.html أو layout) والصقه داخل <head>.",
+    vA: "ما تكدر تعدل كود الصفحة؟ استخدم ملف بدله", vFileHow: "ارفع ملف نصي على موقعك بهذا العنوان، ويكون داخله الرمز اللي تحته فقط:",
+    vCheck: "تحقق الآن", vOk: "✔ تم إثبات الملكية — اضغط «افحص الآن» للفحص الأعمق", vWait: "⏳ ننتظر السطر على موقعك… (نتحقق كل ثواني)", vWrong: "⚠ لقينا سطر تحقق لكن الرمز مختلف — انسخ السطر من فوق من جديد", vNo: "✖ ما كدرنا نوصل لموقعك، تأكد أن الرابط صحيح ويشتغل", vNeed: "أثبت ملكية الموقع أولاً (الخطوات ١–٣ فوق) أو الغِ الفحص الأعمق.",
     note: "الفحص آمن: ما نخرّب ولا نخترق شي، فقط نقرأ المعلومات اللي موقعك يعرضها للكل. استخدمه لمواقعك أنت.",
     recent: "آخر الفحوصات",
     steps: ["جارٍ التحقق من الهدف…", "قراءة ترويسات الأمان…", "فحص شهادة TLS والبروتوكولات…", "تحليل الكوكيز والمكتبات والمحتوى…", "فحص سجلات DNS والبريد…", "حساب المخاطر وبناء خطة الإصلاح…"],
@@ -65,9 +66,10 @@ const T = {
     target: "Enter your website address (e.g. example.com)", scan: "Scan now",
     consent: "I confirm I own this website or have explicit permission to test it.",
     deepT: "Deeper scan (only for sites you own)", deepD: "Looks for dangerous files that may be exposed by mistake (like password files and backups). We ask you to prove the site is yours.",
-    vHow: "We need to confirm the site is yours. Just one step: copy the line and paste it into your homepage — we check automatically:",
-    vA: "Can't edit your page code? Use a file instead", vFileHow: "Upload a text file to your site at this address, containing only the code below it:", vB: "Copy this line and paste it inside <head> of your homepage:",
-    vWrong: "⚠ We found a verification line but the code differs — copy it again from here (it is specific to this address)", vCheck: "Verify", vOk: "✔ Ownership verified", vNo: "⏳ Not found yet — once you publish it we'll detect it automatically",
+    vTitle: "🔐 Prove the site is yours (one minute)", vS1: "1) Copy this line", vS2: "2) Paste it inside <head> of your homepage", vS3: "3) We check automatically — nothing to do",
+    vPlat: "How do I paste it? (by site type)", vWP: "WordPress: install the \"Insert Headers and Footers\" plugin and paste it in the Header box.", vWix: "Wix: Settings → Custom Code → Add Code → choose Head.", vBlog: "Blogger: Theme → Edit HTML → paste right after the <head> tag.", vShopify: "Custom site: open your homepage file (index.html or layout) and paste it inside <head>.",
+    vA: "Can't edit your page code? Use a file instead", vFileHow: "Upload a text file to your site at this address, containing only the code below it:",
+    vCheck: "Check now", vOk: "✔ Ownership proven — press \"Scan now\" for the deeper scan", vWait: "⏳ Waiting for the line on your site… (checking every few seconds)", vWrong: "⚠ Found a verification line but the code differs — copy the line above again", vNo: "✖ We couldn't reach your site — check the address is correct and online", vNeed: "Prove ownership first (steps 1–3 above) or turn off the deeper scan.",
     note: "Safe scan: we don't break or hack anything, we only read what your site already shows to everyone. Use it on your own sites.",
     recent: "Recent scans",
     steps: ["Validating target…", "Reading security headers…", "Inspecting TLS certificate & protocols…", "Analyzing cookies, libraries & content…", "Checking DNS & email records…", "Scoring risk and building fix plan…"],
@@ -126,7 +128,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   try { localStorage.setItem("lang", lang); } catch (e) {}
   if (last) renderReport(last);
-  updateVerifyStatus(); renderHistory();
+  paintVerify(); renderHistory();
 }
 $("lang-btn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; applyLang(); };
 document.querySelectorAll(".mode").forEach((b) => (b.onclick = () => {
@@ -170,41 +172,45 @@ function renderHistory() {
 }
 
 // ---------- ownership verification
-let vTimer = null, vPolls = 0;
+let vTimer = null, vPolls = 0, vWhy = "wait";
 function stopPoll() { if (vTimer) { clearInterval(vTimer); vTimer = null; } }
+function paintVerify() {
+  const el = $("v-status");
+  const st = verified ? "ok" : vWhy === "wrong-token" ? "wrong" : vWhy === "unreachable" ? "no" : "wait";
+  el.className = "vstatus " + st;
+  el.textContent = t(st === "ok" ? "vOk" : st === "wrong" ? "vWrong" : st === "no" ? "vNo" : "vWait");
+}
 async function checkVerify() {
   const d = await api("/api/verify/check", { url: $("url").value.trim() });
   if (d.error === "rate") return;
+  if (!d.ok) { vWhy = "unreachable"; return paintVerify(); }
   verified = !!d.verified;
-  const s = $("v-status");
-  s.dataset.state = verified ? "ok" : "no";
-  s.className = "vstatus " + (verified ? "ok" : "no");
-  s.dataset.why = d.reason || "";
-  updateVerifyStatus();
+  vWhy = d.reason || "wait";
+  paintVerify();
   if (verified) stopPoll();
 }
+function closeVerify() { stopPoll(); verified = false; vWhy = "wait"; $("verify").classList.add("hidden"); }
 $("deep").onchange = async () => {
   stopPoll();
-  if (!$("deep").checked) return $("verify").classList.add("hidden");
+  if (!$("deep").checked) return closeVerify();
   const url = $("url").value.trim();
   if (!url) { $("deep").checked = false; return showErr("url"); }
   const d = await api("/api/verify", { url });
   if (!d.ok) { $("deep").checked = false; return showErr(d.error, d.detail); }
   $("v-file").textContent = `https://${d.host}${d.file}\n${d.token}`;
   $("v-meta").textContent = d.meta;
+  verified = false; vWhy = "wait"; paintVerify();
   $("verify").classList.remove("hidden");
-  verified = false;
+  checkVerify();
   vPolls = 0;
   vTimer = setInterval(() => { if (++vPolls > 45) return stopPoll(); checkVerify(); }, 8000);
 };
-function updateVerifyStatus() {
-  const s = $("v-status");
-  if (!s.dataset.state) return;
-  s.textContent = s.dataset.state === "ok" ? t("vOk") : (s.dataset.why === "wrong-token" ? t("vWrong") : t("vNo"));
-}
+$("url").addEventListener("input", () => { if ($("deep").checked) { $("deep").checked = false; closeVerify(); } });
 $("v-check").onclick = checkVerify;
 $("v-copy").onclick = async () => {
-  try { await navigator.clipboard.writeText($("v-meta").textContent); } catch (e) {}
+  const txt = $("v-meta").textContent;
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($("v-meta")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
   const b = $("v-copy"); b.textContent = t("copied");
   setTimeout(() => { b.textContent = t("copy"); }, 1500);
 };
@@ -217,6 +223,7 @@ async function runScan() {
   $("error").classList.add("hidden"); $("report").classList.add("hidden");
   const url = $("url").value.trim();
   if (!url) return showErr("url");
+  if ($("deep").checked && !verified) { showErr(t("vNeed")); $("verify").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   $("scan-btn").disabled = true;
   $("progress").classList.remove("hidden");
   let i = 0;

@@ -194,3 +194,16 @@ footer{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:
 
 .valt{margin:10px 0 0}.valt summary{cursor:pointer;color:var(--acc);font-size:12px}
 #v-copy{margin-top:6px}
+
+.verify h4{margin:0 0 12px;font-size:15px;color:var(--txt)}
+.vsteps{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.vsteps>li{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.vsteps>li>b{display:block;margin-bottom:8px;font-size:13.5px;color:var(--txt)}
+.vcopy{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.vcopy code{flex:1;min-width:220px;direction:ltr;text-align:left;background:#08101a;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:12px;color:#bfeee9;overflow-x:auto;white-space:nowrap;user-select:all}
+.vplat{margin:8px 0 0;padding-inline-start:18px;color:var(--mut);font-size:12.5px;line-height:1.9}
+.vstatus{flex:1;font-size:13.5px;padding:8px 12px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)}
+.vstatus.ok{color:var(--ok);border-color:var(--ok)}
+.vstatus.wrong{color:var(--med);border-color:var(--med)}
+.vstatus.no{color:var(--high);border-color:var(--high)}
+.vstatus.wait{color:var(--mut)}

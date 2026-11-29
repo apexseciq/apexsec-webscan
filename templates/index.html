@@ -60,16 +60,31 @@
         <span><b data-i18n="deepT"></b> <em data-i18n="deepD"></em></span>
       </label>
       <div class="verify hidden" id="verify">
-        <p data-i18n="vHow"></p>
-        <div class="vbox"><span data-i18n="vB"></span><code id="v-meta"></code>
-          <button class="ghost" id="v-copy" type="button" data-i18n="copy"></button></div>
-        <details class="valt"><summary data-i18n="vA"></summary>
-          <div class="vbox"><span data-i18n="vFileHow"></span><code id="v-file"></code></div>
-        </details>
-        <div class="vrow">
-          <button class="ghost" id="v-check" data-i18n="vCheck"></button>
-          <span class="vstatus" id="v-status"></span>
-        </div>
+        <h4 data-i18n="vTitle"></h4>
+        <ol class="vsteps">
+          <li>
+            <b data-i18n="vS1"></b>
+            <div class="vcopy"><code id="v-meta"></code><button class="ghost" id="v-copy" type="button" data-i18n="copy"></button></div>
+          </li>
+          <li>
+            <b data-i18n="vS2"></b>
+            <details class="valt"><summary data-i18n="vPlat"></summary>
+              <ul class="vplat">
+                <li data-i18n="vWP"></li><li data-i18n="vWix"></li><li data-i18n="vBlog"></li><li data-i18n="vShopify"></li>
+              </ul>
+            </details>
+            <details class="valt"><summary data-i18n="vA"></summary>
+              <div class="vbox"><span data-i18n="vFileHow"></span><code id="v-file"></code></div>
+            </details>
+          </li>
+          <li>
+            <b data-i18n="vS3"></b>
+            <div class="vrow">
+              <span class="vstatus wait" id="v-status"></span>
+              <button class="ghost" id="v-check" data-i18n="vCheck"></button>
+            </div>
+          </li>
+        </ol>
       </div>
     </div>
     <p class="note" data-i18n="note"></p>
