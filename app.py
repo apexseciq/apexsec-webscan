@@ -53,6 +53,11 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/favicon.ico")
+def favicon():
+    return app.send_static_file("favicon.svg")
+
+
 @app.route("/healthz")
 def healthz():
     return "ok", 200
@@ -98,7 +103,11 @@ def api_scan():
     if not data.get("authorized"):
         return jsonify(ok=False, error="consent"), 403
     mode = "fix" if data.get("mode") == "fix" else "detect"
-    return jsonify(run_scan(url, mode, bool(data.get("deep"))))
+    res = run_scan(url, mode, bool(data.get("deep")))
+    if not res.get("ok", True):
+        code = 503 if res.get("error") == "busy" else 502
+        return jsonify(res), code
+    return jsonify(res)
 
 
 if __name__ == "__main__":
