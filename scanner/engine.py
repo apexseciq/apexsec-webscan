@@ -126,10 +126,24 @@ def render(f, mode):
     return item
 
 
+# Rating ceilings (like SSL Labs): one serious, well-evidenced problem caps the grade
+# no matter how many small things are right.
+CAP_CRITICAL, CAP_HIGH = 45.0, 74.0
+
+
+def capped_f(items) -> float:
+    base = combine_f([i["_w"] for i in items])
+    if any(i["severity"] == "critical" and i["confidence"] != "low" for i in items):
+        base = min(base, CAP_CRITICAL)
+    elif any(i["severity"] == "high" and i["confidence"] != "low" for i in items):
+        base = min(base, CAP_HIGH)
+    return base
+
+
 def analyse(items):
     """score, categories and the prioritised fix roadmap from rendered findings."""
     weights = [i["_w"] for i in items]
-    base = combine_f(weights)
+    base = capped_f(items)
     score = round(base)
     cats = {}
     for cat in sorted({i["category"] for i in items}):
@@ -137,14 +151,13 @@ def analyse(items):
         cats[cat] = {"score": combine(ws), "count": len(ws)}
     road = []
     for idx, i in enumerate(items):
-        rest = weights[:idx] + weights[idx + 1:]
-        gain = round(combine_f(rest) - base)
+        gain = round(capped_f(items[:idx] + items[idx + 1:]) - base)
         road.append({"id": i["id"], "gain": gain, "effort": i["effort"], "severity": i["severity"],
                      "title": i["title"], "_prio": gain / {"easy": 1, "medium": 1.8, "hard": 3}[i["effort"]]})
     road.sort(key=lambda r: -r["_prio"])
     top = road[:5]
     top_ids = {r["id"] for r in top[:3]}
-    after3 = combine([i["_w"] for i in items if i["id"] not in top_ids])
+    after3 = round(capped_f([i for i in items if i["id"] not in top_ids]))
     for r in road:
         r.pop("_prio")
     return score, cats, top, after3
@@ -179,6 +192,10 @@ def run_scan(url: str, mode: str = "detect", want_deep: bool = False) -> dict:
     finally:
         _SLOTS.release()
 
+    if meta.get("status", 200) >= 400:      # an error/blocked page says little about the real site's headers
+        for f in raw:
+            if f["id"] in HEADER_FIX and f["confidence"] == "high":
+                f["confidence"] = "medium"
     items = [i for i in (render(f, mode) for f in raw) if i]
     items.sort(key=lambda i: (SEV_ORDER[i["severity"]], -i["cvss"], -CONF_W[i["confidence"]]))
     score, cats, roadmap, after3 = analyse(items)

@@ -47,3 +47,42 @@ def is_safe_url(url: str) -> tuple[bool, str]:
         if _blocked_ip(info[4][0]):
             return False, f"resolves to internal address ({info[4][0]})"
     return True, "ok"
+
+
+# ---- connect-time guard (closes the DNS-rebinding window between check and connect)
+def safe_create_connection(address, timeout=socket._GLOBAL_DEFAULT_TIMEOUT, source_address=None, socket_options=None):
+    host, port = address
+    host = host.strip("[]")
+    err = None
+    for family, socktype, proto, _, sa in socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM):
+        if os.environ.get("APEXSEC_ALLOW_LOCAL") != "1" and _blocked_ip(sa[0]):
+            err = OSError(f"blocked address {sa[0]}")
+            continue
+        sock = None
+        try:
+            sock = socket.socket(family, socktype, proto)
+            if socket_options:
+                for opt in socket_options:
+                    sock.setsockopt(*opt)
+            if timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+                sock.settimeout(timeout)
+            if source_address:
+                sock.bind(source_address)
+            sock.connect(sa)
+            return sock
+        except OSError as e:
+            err = e
+            if sock is not None:
+                sock.close()
+    raise err or OSError("getaddrinfo returned empty list")
+
+
+def install_guard():
+    """Route every urllib3/requests connection through safe_create_connection."""
+    import urllib3.util.connection as uc
+    uc.create_connection = safe_create_connection
+    try:
+        import urllib3.connection as c
+        c.connection.create_connection = safe_create_connection
+    except Exception:
+        pass

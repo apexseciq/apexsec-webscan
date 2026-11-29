@@ -62,6 +62,25 @@ class Detection(unittest.TestCase):
         self.assertEqual(road[0]["id"], "exp-env")
         self.assertEqual(after3, 100)
 
+    def test_ceiling_caps_score(self):
+        crit = engine.render(checks.F("exp-env", path="/.env"), "detect")
+        score, *_ = engine.analyse([crit])
+        self.assertLessEqual(score, 45)
+        low = engine.render(checks.F("referrer-missing"), "detect")
+        self.assertGreater(engine.analyse([low])[0], 74)
+
+    def test_low_confidence_critical_not_capped(self):
+        f = checks.F("exp-env", path="/.env", confidence="low")
+        self.assertGreater(engine.analyse([engine.render(f, "detect")])[0], 45)
+
+
+class Hardening(unittest.TestCase):
+    def test_bad_urls_rejected(self):
+        import app
+        for u in ("a b.com", "http://x.com/<script>", "x" * 3000, None, 5):
+            self.assertEqual(app._norm(u), "")
+        self.assertEqual(app._norm("example.com"), "https://example.com")
+
 
 if __name__ == "__main__":
     unittest.main()

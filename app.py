@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 from collections import defaultdict
 
@@ -11,26 +12,50 @@ from scanner.engine import check_verification, run_scan, start_verification
 from scanner.ssrf import is_safe_url
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 8 * 1024        # API bodies are tiny; reject anything larger
+app.config["JSON_SORT_KEYS"] = False
+if not os.environ.get("SECRET_KEY"):
+    app.logger.warning("SECRET_KEY not set: verification tokens change on every restart")
 
 _RATE = defaultdict(list)
 
 
 def _rate_ok(ip, limit=12, window=60):
     now = time.time()
-    _RATE[ip] = [t for t in _RATE[ip] if now - t < window]
-    if len(_RATE[ip]) >= limit:
+    if len(_RATE) > 5000:                       # bound memory: drop idle clients
+        for k in [k for k, v in _RATE.items() if not v or now - v[-1] > window]:
+            _RATE.pop(k, None)
+    hits = [t for t in _RATE[ip] if now - t < window]
+    if len(hits) >= limit:
+        _RATE[ip] = hits
         return False
-    _RATE[ip].append(now)
+    hits.append(now)
+    _RATE[ip] = hits
     return True
 
 
 def _client_ip():
-    return (request.headers.get("X-Forwarded-For", request.remote_addr or "?")).split(",")[0].strip()
+    """Rightmost public address in X-Forwarded-For (the leftmost entries are client-controlled)."""
+    import ipaddress
+    for part in reversed((request.headers.get("X-Forwarded-For") or "").split(",")):
+        part = part.strip()
+        try:
+            a = ipaddress.ip_address(part)
+        except ValueError:
+            continue
+        if not (a.is_private or a.is_loopback or a.is_link_local):
+            return part
+    return request.remote_addr or "?"
+
+
+_BAD_URL = re.compile(r"[\s\x00-\x1f\x7f<>\"'`\\]")
 
 
 def _norm(url):
-    url = (url or "").strip()
-    if url and not url.startswith(("http://", "https://")):
+    url = (url or "").strip() if isinstance(url, str) else ""
+    if not url or len(url) > 2048 or _BAD_URL.search(url):
+        return ""
+    if not url.lower().startswith(("http://", "https://")):
         url = "https://" + url
     return url
 
@@ -40,9 +65,17 @@ def secure(resp):
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    resp.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    resp.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    resp.headers["X-Permitted-Cross-Domain-Policies"] = "none"
     resp.headers["Content-Security-Policy"] = (
         "default-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; "
-        "font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; frame-ancestors 'none'")
+        "font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; "
+        "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+    if request.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-store"
+    resp.headers.pop("Server", None)
     if request.is_secure or request.headers.get("X-Forwarded-Proto") == "https":
         resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return resp
@@ -107,6 +140,30 @@ def api_scan():
         code = 503 if res.get("error") == "busy" else 502
         return jsonify(res), code
     return jsonify(res)
+
+
+def _err(code, name):
+    return jsonify(ok=False, error=name), code
+
+
+@app.errorhandler(404)
+def _e404(e):
+    return _err(404, "not_found")
+
+
+@app.errorhandler(405)
+def _e405(e):
+    return _err(405, "method")
+
+
+@app.errorhandler(413)
+def _e413(e):
+    return _err(413, "too_large")
+
+
+@app.errorhandler(500)
+def _e500(e):
+    return _err(500, "server")
 
 
 if __name__ == "__main__":

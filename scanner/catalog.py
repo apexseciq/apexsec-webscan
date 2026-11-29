@@ -138,6 +138,10 @@ CATALOG.update({
     "spf-permissive": _c("high", "سجل SPF متساهل جداً ({policy})", "SPF record is too permissive ({policy})",
         "السجل يسمح عملياً لأي خادم بإرسال بريد باسم نطاقك.", "The record effectively lets any server send mail as your domain.",
         "استبدل +all/?all بـ -all أو ~all.", "Replace +all/?all with -all or ~all.", {"dns": 'TXT  @  "v=spf1 include:_spf.google.com -all"'}),
+    "caa-missing": _c("low", "لا يوجد سجل CAA للنطاق", "No CAA record for the domain",
+        "أي جهة إصدار شهادات تقدر تصدر شهادة لنطاقك، وهذا يزيد خطر الشهادات المزوّرة.", "Any certificate authority may issue certificates for your domain, increasing the risk of mis-issued certificates.",
+        "أضف سجل CAA يحدد الجهة اللي تثق بها لإصدار الشهادات.", "Add a CAA record naming the CA(s) you trust.",
+        {"dns": 'CAA  @  0 issue "letsencrypt.org"'}),
     "dmarc-missing": _c("medium", "سياسة DMARC غير موجودة", "No DMARC policy",
         "لا توجد سياسة لمعالجة الإيميلات المنتحلة ولا تقارير عنها.", "No policy for handling spoofed email and no reporting.",
         "أضف سجل DMARC يبدأ بـ p=none ثم شدّده تدريجياً.", "Add a DMARC record, start with p=none then tighten.",
@@ -195,5 +199,6 @@ META = {
     "exp-openapi": (3.1, "CWE-200", "exposure", 1), "dir-listing": (5.3, "CWE-548", "exposure", 1),
     "methods-risky": (5.0, "CWE-749", "config", 1), "no-security-txt": (1.0, None, "config", 1),
     "spf-missing": (5.3, "CWE-290", "email", 1), "spf-permissive": (7.1, "CWE-290", "email", 1),
+    "caa-missing": (3.1, "CWE-295", "config", 1),
     "dmarc-missing": (5.3, "CWE-290", "email", 1), "dmarc-weak": (3.7, "CWE-290", "email", 1),
 }

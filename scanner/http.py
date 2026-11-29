@@ -6,7 +6,9 @@ from urllib.parse import urljoin
 
 import requests
 
-from .ssrf import is_safe_url
+from .ssrf import install_guard, is_safe_url
+
+install_guard()
 
 UA = "ApexSec-WebScan/2.0 (+authorized security self-assessment)"
 MAX_BYTES = 512 * 1024

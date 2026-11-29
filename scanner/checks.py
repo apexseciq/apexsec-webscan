@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 from .http import Blocked, fetch, new_session
+from .ssrf import safe_create_connection
 
 PROBE_ORIGIN = "https://apexsec-probe.invalid"
 SECRET = os.environ.get("SECRET_KEY") or secrets.token_hex(16)
@@ -108,7 +109,7 @@ def check_tls(url):
         return [F("no-https", evidence=url)], meta
     host, port = p.hostname, p.port or 443
     try:
-        with socket.create_connection((host, port), timeout=8) as raw:
+        with safe_create_connection((host, port), timeout=8) as raw:
             with ssl.create_default_context().wrap_socket(raw, server_hostname=host) as s:
                 cert, proto = s.getpeercert(), s.version()
     except ssl.SSLCertVerificationError as e:
@@ -145,7 +146,7 @@ def legacy_tls(host, port):
                 ctx.set_ciphers("ALL:@SECLEVEL=0")
             except ssl.SSLError:
                 pass
-            with socket.create_connection((host, port), timeout=5) as raw:
+            with safe_create_connection((host, port), timeout=5) as raw:
                 with ctx.wrap_socket(raw, server_hostname=host):
                     found.append((name, ver))
         except Exception:
@@ -344,9 +345,15 @@ def check_dns(host):
     except Exception:
         has_mx = False
     meta = {"mail_domain": dom, "has_mx": has_mx}
-    if not has_mx:
-        return [], meta
     out = []
+    try:
+        has_caa = bool(list(res.resolve(dom, "CAA")))
+    except Exception as e:
+        has_caa = None if e.__class__.__name__ in ("Timeout", "NoNameservers", "LifetimeTimeout") else False
+    if has_caa is False:
+        out.append(F("caa-missing", evidence=dom, confidence="medium"))
+    if not has_mx:
+        return out, meta
     spf = [t for t in txt(dom) if t.lower().startswith("v=spf1")]
     if not spf:
         out.append(F("spf-missing", evidence=dom))
