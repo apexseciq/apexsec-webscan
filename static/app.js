@@ -28,7 +28,7 @@ const T = {
     },
     critical: "حرجة", high: "عالية", medium: "متوسطة", low: "منخفضة",
     conf: { high: "ثقة عالية", medium: "ثقة متوسطة", low: "ثقة منخفضة" },
-    evidence: "الدليل", fix: "الحل", exJson: "تصدير JSON", exPrint: "طباعة / PDF", copy: "نسخ", copied: "تم ✔",
+    evidence: "الدليل", fix: "الحل", exJson: "تصدير JSON", exPrint: "طباعة / PDF", copy: "نسخ", copied: "تم النسخ ✔", copyManual: "ظلّل السطر وانسخه يدوياً",
     clean: "🎉 لا توجد ثغرات ظاهرة — الموقع اجتاز كل الفحوصات.",
     findingsT: "الثغرات المكتشفة", showing: "المعروض",
     deepOn: "✔ تم الفحص العميق (الملكية موثّقة).", deepOff: "ملاحظة: تم الفحص السطحي فقط. للفحص العميق أثبت ملكية النطاق.",
@@ -83,7 +83,7 @@ const T = {
     },
     critical: "Critical", high: "High", medium: "Medium", low: "Low",
     conf: { high: "High confidence", medium: "Medium confidence", low: "Low confidence" },
-    evidence: "Evidence", fix: "Fix", exJson: "Export JSON", exPrint: "Print / PDF", copy: "Copy", copied: "Done ✔",
+    evidence: "Evidence", fix: "Fix", exJson: "Export JSON", exPrint: "Print / PDF", copy: "Copy", copied: "Copied ✔", copyManual: "Select the line and copy it manually",
     clean: "🎉 No visible vulnerabilities — the site passed all checks.",
     findingsT: "Findings", showing: "Showing",
     deepOn: "✔ Deep scan completed (ownership verified).", deepOff: "Note: surface scan only. Verify domain ownership for a deep scan.",
@@ -198,8 +198,8 @@ $("deep").onchange = async () => {
   if (!url) { $("deep").checked = false; return showErr("url"); }
   const d = await api("/api/verify", { url });
   if (!d.ok) { $("deep").checked = false; return showErr(d.error, d.detail); }
-  $("v-file").textContent = `https://${d.host}${d.file}\n${d.token}`;
-  $("v-meta").textContent = d.meta;
+  $("v-file").value = `https://${d.host}${d.file}\n${d.token}`;
+  $("v-meta").value = d.meta;
   verified = false; vWhy = "wait"; paintVerify();
   $("verify").classList.remove("hidden");
   checkVerify();
@@ -208,13 +208,18 @@ $("deep").onchange = async () => {
 };
 $("url").addEventListener("input", () => { if ($("deep").checked) { $("deep").checked = false; closeVerify(); } });
 $("v-check").onclick = checkVerify;
+async function copyText(el) {
+  const txt = el.value;
+  try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
+  try { el.focus(); el.select(); el.setSelectionRange(0, txt.length); if (document.execCommand("copy")) return true; } catch (e) {}
+  return false;
+}
 $("v-copy").onclick = async () => {
-  const txt = $("v-meta").textContent;
-  try { await navigator.clipboard.writeText(txt); }
-  catch (e) { const r = document.createRange(); r.selectNodeContents($("v-meta")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
-  const b = $("v-copy"); b.textContent = t("copied");
-  setTimeout(() => { b.textContent = t("copy"); }, 1500);
+  const ok = await copyText($("v-meta"));
+  const b = $("v-copy"); b.textContent = ok ? t("copied") : t("copyManual");
+  setTimeout(() => { b.textContent = t("copy"); }, 2500);
 };
+["v-meta", "v-file"].forEach((id) => { $(id).addEventListener("focus", (e) => e.target.select()); $(id).addEventListener("click", (e) => e.target.select()); });
 
 // ---------- scan
 $("scan-btn").onclick = runScan;

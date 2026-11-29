@@ -207,3 +207,6 @@ footer{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:
 .vstatus.wrong{color:var(--med);border-color:var(--med)}
 .vstatus.no{color:var(--high);border-color:var(--high)}
 .vstatus.wait{color:var(--mut)}
+
+.vtext{width:100%;flex:1;min-width:200px;direction:ltr;text-align:left;background:#08101a;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:12px var(--mono);color:#bfeee9;resize:none;user-select:text;-webkit-user-select:text}
+.vcopy .vtext{min-width:0}
