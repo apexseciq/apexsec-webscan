@@ -1,0 +1,105 @@
+"""ApexSec WebScan — web security scanner with detection + remediation."""
+from __future__ import annotations
+
+import os
+import time
+from collections import defaultdict
+
+from flask import Flask, jsonify, render_template, request
+
+from scanner.engine import check_verification, run_scan, start_verification
+from scanner.ssrf import is_safe_url
+
+app = Flask(__name__)
+
+_RATE = defaultdict(list)
+
+
+def _rate_ok(ip, limit=12, window=60):
+    now = time.time()
+    _RATE[ip] = [t for t in _RATE[ip] if now - t < window]
+    if len(_RATE[ip]) >= limit:
+        return False
+    _RATE[ip].append(now)
+    return True
+
+
+def _client_ip():
+    return (request.headers.get("X-Forwarded-For", request.remote_addr or "?")).split(",")[0].strip()
+
+
+def _norm(url):
+    url = (url or "").strip()
+    if url and not url.startswith(("http://", "https://")):
+        url = "https://" + url
+    return url
+
+
+@app.after_request
+def secure(resp):
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    resp.headers["Content-Security-Policy"] = (
+        "default-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; "
+        "font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; frame-ancestors 'none'")
+    if request.is_secure or request.headers.get("X-Forwarded-Proto") == "https":
+        resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return resp
+
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/healthz")
+def healthz():
+    return "ok", 200
+
+
+def _guard():
+    if not _rate_ok(_client_ip()):
+        return jsonify(ok=False, error="rate"), 429
+    data = request.get_json(silent=True) or {}
+    url = _norm(data.get("url"))
+    if not url:
+        return jsonify(ok=False, error="url"), 400
+    ok, reason = is_safe_url(url)
+    if not ok:
+        return jsonify(ok=False, error="blocked", detail=reason), 400
+    return data, url
+
+
+@app.route("/api/verify", methods=["POST"])
+def api_verify():
+    g = _guard()
+    if not isinstance(g, tuple) or len(g) != 2 or not isinstance(g[0], dict):
+        return g
+    data, url = g
+    return jsonify(ok=True, **start_verification(url))
+
+
+@app.route("/api/verify/check", methods=["POST"])
+def api_verify_check():
+    g = _guard()
+    if not isinstance(g, tuple) or len(g) != 2 or not isinstance(g[0], dict):
+        return g
+    data, url = g
+    return jsonify(ok=True, verified=check_verification(url))
+
+
+@app.route("/api/scan", methods=["POST"])
+def api_scan():
+    g = _guard()
+    if not isinstance(g, tuple) or len(g) != 2 or not isinstance(g[0], dict):
+        return g
+    data, url = g
+    if not data.get("authorized"):
+        return jsonify(ok=False, error="consent"), 403
+    mode = "fix" if data.get("mode") == "fix" else "detect"
+    return jsonify(run_scan(url, mode, bool(data.get("deep"))))
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ApexSec — Web Security Scanner</title>
+<meta name="description" content="Detect and fix website security vulnerabilities / اكتشف ثغرات موقعك وعالجها">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="logo">▲</span><b>ApexSec</b><span class="tag" data-i18n="tag"></span></div>
+  <div class="top-actions">
+    <span class="live"><i></i><span data-i18n="online"></span></span>
+    <button class="lang" id="lang-btn" aria-label="language">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="h1"></h1>
+    <p class="sub" data-i18n="sub"></p>
+  </section>
+
+  <div class="modes" role="tablist">
+    <button class="mode active" data-mode="detect" role="tab">
+      <span class="mi">🔍</span>
+      <span><b data-i18n="m1t"></b><small data-i18n="m1d"></small></span>
+    </button>
+    <button class="mode" data-mode="fix" role="tab">
+      <span class="mi">🛡️</span>
+      <span><b data-i18n="m2t"></b><small data-i18n="m2d"></small></span>
+    </button>
+  </div>
+
+  <section class="card input-card">
+    <label class="lbl" for="url" data-i18n="target"></label>
+    <div class="row">
+      <input id="url" type="text" inputmode="url" placeholder="https://your-site.com" autocomplete="off" spellcheck="false">
+      <button id="scan-btn" class="primary"><span data-i18n="scan"></span></button>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" id="auth">
+      <span data-i18n="consent"></span>
+    </label>
+
+    <div class="deep">
+      <label class="check">
+        <input type="checkbox" id="deep">
+        <span><b data-i18n="deepT"></b> <em data-i18n="deepD"></em></span>
+      </label>
+      <div class="verify hidden" id="verify">
+        <p data-i18n="vHow"></p>
+        <div class="vbox"><span data-i18n="vA"></span><code id="v-file"></code></div>
+        <div class="vbox"><span data-i18n="vB"></span><code id="v-meta"></code></div>
+        <div class="vrow">
+          <button class="ghost" id="v-check" data-i18n="vCheck"></button>
+          <span class="vstatus" id="v-status"></span>
+        </div>
+      </div>
+    </div>
+    <p class="note" data-i18n="note"></p>
+  </section>
+
+  <section class="card progress hidden" id="progress">
+    <div class="bar"><i id="bar-fill"></i></div>
+    <div class="step" id="step"></div>
+  </section>
+
+  <section class="card error hidden" id="error"></section>
+
+  <section class="report hidden" id="report">
+    <div class="card summary">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" id="ring-fill" cx="60" cy="60" r="52"/></svg>
+        <div class="rt"><b id="score">0</b><small id="grade"></small></div>
+      </div>
+      <div class="sum-body">
+        <div class="sum-title" id="sum-title"></div>
+        <div class="sum-meta" id="meta"></div>
+        <div class="chips" id="chips"></div>
+        <div class="actions">
+          <button class="ghost" id="btn-json" data-i18n="exJson"></button>
+          <button class="ghost" id="btn-print" data-i18n="exPrint"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="banner hidden" id="deep-banner"></div>
+    <div class="fixpack card hidden" id="fixpack"></div>
+    <div class="findings" id="findings"></div>
+  </section>
+
+  <section class="features">
+    <div class="feat"><b data-i18n="f1t"></b><span data-i18n="f1d"></span></div>
+    <div class="feat"><b data-i18n="f2t"></b><span data-i18n="f2d"></span></div>
+    <div class="feat"><b data-i18n="f3t"></b><span data-i18n="f3d"></span></div>
+  </section>
+</main>
+
+<footer><span data-i18n="foot"></span></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
