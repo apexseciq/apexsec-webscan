@@ -81,9 +81,21 @@ def secure(resp):
     return resp
 
 
+def _own_token():
+    from scanner.checks import make_token
+    host = (request.host or "").split(":")[0].lower()
+    return make_token(host)
+
+
 @app.route("/")
 def index():
-    return render_template("index.html")
+    # This site proves its own ownership, so the deep scan can be tried on it.
+    return render_template("index.html", verify_token=_own_token())
+
+
+@app.route("/.well-known/apexsec-verify.txt")
+def own_verify_file():
+    return _own_token(), 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
 @app.route("/favicon.ico")
