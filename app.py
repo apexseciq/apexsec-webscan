@@ -141,6 +141,8 @@ def _guard(limit=12):
     except ValueError:                     # malformed port/host
         return jsonify(ok=False, error="url"), 400
     if not ok:
+        if reason == "host does not resolve":
+            return jsonify(ok=False, error="unreachable"), 400
         return jsonify(ok=False, error="blocked", detail=reason), 400
     return data, url
 
