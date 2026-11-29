@@ -32,25 +32,45 @@ def make_token(host: str) -> str:
     return hmac.new(SECRET.encode(), host.lower().encode(), hashlib.sha256).hexdigest()[:24]
 
 
-def verify_ownership(url: str) -> bool:
-    host = urlparse(url).hostname or ""
-    token = make_token(host)
-    sess = new_session()
-    for scheme in ("https", "http"):
-        try:
-            r = fetch(sess, f"{scheme}://{host}/.well-known/apexsec-verify.txt", timeout=6)
-            if r.status == 200 and token in r.text[:500]:
-                return True
-        except Exception:
-            pass
-        try:
-            r = fetch(sess, f"{scheme}://{host}/", timeout=6)
-            m = re.search(r'<meta[^>]+name=["\']apexsec-verify["\'][^>]+content=["\']([^"\']+)', r.text, re.I)
-            if m and m.group(1).strip() == token:
-                return True
-        except Exception:
-            pass
+_META_RE = re.compile(r"<meta\b[^>]*>", re.I)
+
+
+def _meta_has_token(html: str, token: str) -> bool:
+    for tag in _META_RE.findall(html or ""):
+        if re.search(r"apexsec-verify", tag, re.I) and token in tag:
+            return True
     return False
+
+
+def verify_ownership(url: str, detail: bool = False):
+    """True if the site publishes our token (file or meta tag) on this host or its www/non-www twin."""
+    pu = urlparse(url)
+    host = (pu.hostname or "").lower()
+    port = f":{pu.port}" if pu.port else ""
+    token = make_token(host)
+    twin = host[4:] if host.startswith("www.") else "www." + host
+    sess = new_session()
+    seen, reached = "", False
+    for h in (host, twin):
+        for scheme in ("https", "http"):
+            try:
+                r = fetch(sess, f"{scheme}://{h}{port}/.well-known/apexsec-verify.txt", timeout=6)
+                if r.status == 200 and token in r.text[:500]:
+                    return (True, "file") if detail else True
+                if r.status == 200 and "apexsec" in r.text[:500].lower():
+                    seen = "wrong-token"
+            except Exception:
+                pass
+            try:
+                r = fetch(sess, f"{scheme}://{h}{port}/", timeout=6)
+                reached = True
+                if _meta_has_token(r.text, token):
+                    return (True, "meta") if detail else True
+                if re.search(r"apexsec-verify", r.text or "", re.I):
+                    seen = "wrong-token"
+            except Exception:
+                pass
+    return (False, seen or ("not-found" if reached else "unreachable")) if detail else False
 
 
 # ---------------------------------------------------------------------- TLS
@@ -327,6 +347,18 @@ def _hdr(sess, url, **kw):
 PROBES = [
     # path, validator(text, bytes, headers), finding id, severity-note
     ("/.env", lambda t, b, h: bool(re.search(r"^[A-Z][A-Z0-9_]{2,}\s*=", t, re.M)) and "<html" not in t[:300].lower(), "exp-env"),
+    ("/.env.local", lambda t, b, h: bool(re.search(r"^[A-Z][A-Z0-9_]{2,}\s*=", t, re.M)) and "<html" not in t[:300].lower(), "exp-env"),
+    ("/.env.production", lambda t, b, h: bool(re.search(r"^[A-Z][A-Z0-9_]{2,}\s*=", t, re.M)) and "<html" not in t[:300].lower(), "exp-env"),
+    ("/.env.backup", lambda t, b, h: bool(re.search(r"^[A-Z][A-Z0-9_]{2,}\s*=", t, re.M)) and "<html" not in t[:300].lower(), "exp-env"),
+    ("/dump.sql", lambda t, b, h: bool(re.search(r"CREATE TABLE|INSERT INTO", t)), "exp-backup"),
+    ("/db.sql", lambda t, b, h: bool(re.search(r"CREATE TABLE|INSERT INTO", t)), "exp-backup"),
+    ("/site.zip", lambda t, b, h: b[:2] == b"PK", "exp-backup"),
+    ("/www.zip", lambda t, b, h: b[:2] == b"PK", "exp-backup"),
+    ("/backup.tar.gz", lambda t, b, h: b[:2] == b"\x1f\x8b", "exp-backup"),
+    ("/wp-config.php.old", lambda t, b, h: "DB_PASSWORD" in t, "exp-backup"),
+    ("/wp-config.php~", lambda t, b, h: "DB_PASSWORD" in t, "exp-backup"),
+    ("/.git/index", lambda t, b, h: b[:4] == b"DIRC", "exp-git"),
+    ("/actuator/heapdump", lambda t, b, h: b[:12] == b"JAVA PROFILE", "exp-actuator"),
     ("/.git/HEAD", lambda t, b, h: t.strip().startswith("ref:"), "exp-git"),
     ("/.git/config", lambda t, b, h: "[core]" in t, "exp-git"),
     ("/.htpasswd", lambda t, b, h: bool(re.match(r"^\w[\w.-]*:\$?\w+", t)), "exp-htpasswd"),

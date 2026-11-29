@@ -63,8 +63,8 @@ def healthz():
     return "ok", 200
 
 
-def _guard():
-    if not _rate_ok(_client_ip()):
+def _guard(limit=12):
+    if not _rate_ok(_client_ip() + (":v" if limit > 12 else ""), limit=limit):
         return jsonify(ok=False, error="rate"), 429
     data = request.get_json(silent=True) or {}
     url = _norm(data.get("url"))
@@ -87,11 +87,12 @@ def api_verify():
 
 @app.route("/api/verify/check", methods=["POST"])
 def api_verify_check():
-    g = _guard()
+    g = _guard(limit=40)
     if not isinstance(g, tuple) or len(g) != 2 or not isinstance(g[0], dict):
         return g
     data, url = g
-    return jsonify(ok=True, verified=check_verification(url))
+    ok, why = check_verification(url)
+    return jsonify(ok=True, verified=ok, reason=why)
 
 
 @app.route("/api/scan", methods=["POST"])

@@ -13,7 +13,7 @@ const T = {
     deepT: "فحص أعمق (للمواقع اللي تملكها فقط)", deepD: "يدور على ملفات خطيرة ممكن تكون مكشوفة بالغلط (مثل ملفات كلمات السر والنسخ الاحتياطية). نطلب منك تثبت أن الموقع موقعك.",
     vHow: "نحتاج نتأكد أن الموقع موقعك. خطوة وحدة بس: انسخ السطر وألصقه بالصفحة الرئيسية لموقعك، والباقي علينا (نتحقق تلقائياً):",
     vA: "ما تكدر تعدل كود الصفحة؟ استخدم ملف بدله", vFileHow: "ارفع ملف نصي على موقعك بهذا العنوان، ويكون داخله الرمز اللي تحته فقط:", vB: "انسخ هذا السطر والصقه داخل <head> بالصفحة الرئيسية:",
-    vCheck: "تحقق", vOk: "✔ تم التحقق من الملكية", vNo: "⏳ بعدنا ما لقينا السطر — بعد ما تنشره راح نتحقق تلقائياً",
+    vWrong: "⚠ لقينا سطر التحقق لكن الرمز مختلف — انسخه من هنا من جديد (الرمز يتغير بحسب الرابط)", vCheck: "تحقق", vOk: "✔ تم التحقق من الملكية", vNo: "⏳ بعدنا ما لقينا السطر — بعد ما تنشره راح نتحقق تلقائياً",
     note: "الفحص آمن: ما نخرّب ولا نخترق شي، فقط نقرأ المعلومات اللي موقعك يعرضها للكل. استخدمه لمواقعك أنت.",
     recent: "آخر الفحوصات",
     steps: ["جارٍ التحقق من الهدف…", "قراءة ترويسات الأمان…", "فحص شهادة TLS والبروتوكولات…", "تحليل الكوكيز والمكتبات والمحتوى…", "فحص سجلات DNS والبريد…", "حساب المخاطر وبناء خطة الإصلاح…"],
@@ -67,7 +67,7 @@ const T = {
     deepT: "Deeper scan (only for sites you own)", deepD: "Looks for dangerous files that may be exposed by mistake (like password files and backups). We ask you to prove the site is yours.",
     vHow: "We need to confirm the site is yours. Just one step: copy the line and paste it into your homepage — we check automatically:",
     vA: "Can't edit your page code? Use a file instead", vFileHow: "Upload a text file to your site at this address, containing only the code below it:", vB: "Copy this line and paste it inside <head> of your homepage:",
-    vCheck: "Verify", vOk: "✔ Ownership verified", vNo: "⏳ Not found yet — once you publish it we'll detect it automatically",
+    vWrong: "⚠ We found a verification line but the code differs — copy it again from here (it is specific to this address)", vCheck: "Verify", vOk: "✔ Ownership verified", vNo: "⏳ Not found yet — once you publish it we'll detect it automatically",
     note: "Safe scan: we don't break or hack anything, we only read what your site already shows to everyone. Use it on your own sites.",
     recent: "Recent scans",
     steps: ["Validating target…", "Reading security headers…", "Inspecting TLS certificate & protocols…", "Analyzing cookies, libraries & content…", "Checking DNS & email records…", "Scoring risk and building fix plan…"],
@@ -170,14 +170,16 @@ function renderHistory() {
 }
 
 // ---------- ownership verification
-let vTimer = null;
+let vTimer = null, vPolls = 0;
 function stopPoll() { if (vTimer) { clearInterval(vTimer); vTimer = null; } }
 async function checkVerify() {
   const d = await api("/api/verify/check", { url: $("url").value.trim() });
+  if (d.error === "rate") return;
   verified = !!d.verified;
   const s = $("v-status");
   s.dataset.state = verified ? "ok" : "no";
   s.className = "vstatus " + (verified ? "ok" : "no");
+  s.dataset.why = d.reason || "";
   updateVerifyStatus();
   if (verified) stopPoll();
 }
@@ -192,12 +194,13 @@ $("deep").onchange = async () => {
   $("v-meta").textContent = d.meta;
   $("verify").classList.remove("hidden");
   verified = false;
-  vTimer = setInterval(checkVerify, 5000);
+  vPolls = 0;
+  vTimer = setInterval(() => { if (++vPolls > 45) return stopPoll(); checkVerify(); }, 8000);
 };
 function updateVerifyStatus() {
   const s = $("v-status");
   if (!s.dataset.state) return;
-  s.textContent = s.dataset.state === "ok" ? t("vOk") : t("vNo");
+  s.textContent = s.dataset.state === "ok" ? t("vOk") : (s.dataset.why === "wrong-token" ? t("vWrong") : t("vNo"));
 }
 $("v-check").onclick = checkVerify;
 $("v-copy").onclick = async () => {

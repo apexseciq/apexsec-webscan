@@ -158,18 +158,19 @@ def start_verification(url):
 
 
 def check_verification(url):
-    return verify_ownership(url)
+    ok, why = verify_ownership(url, detail=True)
+    return ok, why
 
 
 def run_scan(url: str, mode: str = "detect", want_deep: bool = False) -> dict:
-    key = (url, mode, bool(want_deep))
+    deep = bool(want_deep and verify_ownership(url))
+    key = (url, mode, deep)
     hit = _CACHE.get(key)
     if hit and time.time() - hit[0] < CACHE_TTL:
         return {**hit[1], "cached": True}
     if not _SLOTS.acquire(timeout=20):
         return {"ok": False, "error": "busy"}
     try:
-        deep = bool(want_deep and verify_ownership(url))
         try:
             raw, meta = run_checks(url, deep)
         except Blocked as e:
