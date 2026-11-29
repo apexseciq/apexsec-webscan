@@ -42,35 +42,62 @@ def _meta_has_token(html: str, token: str) -> bool:
     return False
 
 
-def verify_ownership(url: str, detail: bool = False):
-    """True if the site publishes our token (file or meta tag) on this host or its www/non-www twin."""
+_BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+               "Chrome/124.0 Safari/537.36 ApexSecVerify/1.0")
+
+
+def verify_detail(url: str) -> dict:
+    """Check the site publishes our token (meta tag or well-known file) on this host or its www twin.
+    Returns {ok, how, reason, http} - reason: blocked / unreachable / wrong-token / not-found."""
     pu = urlparse(url)
     host = (pu.hostname or "").lower()
     port = f":{pu.port}" if pu.port else ""
     token = make_token(host)
     twin = host[4:] if host.startswith("www.") else "www." + host
     sess = new_session()
-    seen, reached = "", False
+    best_http, wrong, reached = None, False, False
     for h in (host, twin):
         for scheme in ("https", "http"):
-            try:
-                r = fetch(sess, f"{scheme}://{h}{port}/.well-known/apexsec-verify.txt", timeout=6)
-                if r.status == 200 and token in r.text[:500]:
-                    return (True, "file") if detail else True
-                if r.status == 200 and "apexsec" in r.text[:500].lower():
-                    seen = "wrong-token"
-            except Exception:
-                pass
-            try:
-                r = fetch(sess, f"{scheme}://{h}{port}/", timeout=6)
-                reached = True
-                if _meta_has_token(r.text, token):
-                    return (True, "meta") if detail else True
-                if re.search(r"apexsec-verify", r.text or "", re.I):
-                    seen = "wrong-token"
-            except Exception:
-                pass
-    return (False, seen or ("not-found" if reached else "unreachable")) if detail else False
+            for ua in (None, _BROWSER_UA):
+                hdr = {"User-Agent": ua} if ua else None
+                got = None
+                try:
+                    r = fetch(sess, f"{scheme}://{h}{port}/.well-known/apexsec-verify.txt", headers=hdr, timeout=7)
+                    reached = True
+                    if r.status == 200 and token in r.text[:500]:
+                        return {"ok": True, "how": "file", "reason": "ok", "http": r.status}
+                    if r.status == 200 and "apexsec" in r.text[:500].lower():
+                        wrong = True
+                except Exception:
+                    pass
+                try:
+                    r = fetch(sess, f"{scheme}://{h}{port}/", headers=hdr, timeout=7)
+                    reached = True
+                    got = r.status
+                    if _meta_has_token(r.text, token):
+                        return {"ok": True, "how": "meta", "reason": "ok", "http": r.status}
+                    if re.search(r"apexsec-verify", r.text or "", re.I):
+                        wrong = True
+                    if r.status == 200 or best_http is None or best_http in (401, 403, 429, 503):
+                        best_http = r.status if best_http != 200 else 200
+                except Exception:
+                    pass
+                if got not in (401, 403, 429, 503):
+                    break  # retry with a browser-like UA only when the site blocked us
+    if wrong:
+        reason = "wrong-token"
+    elif not reached:
+        reason = "unreachable"
+    elif best_http in (401, 403, 429, 503):
+        reason = "blocked"
+    else:
+        reason = "not-found"
+    return {"ok": False, "how": None, "reason": reason, "http": best_http}
+
+
+def verify_ownership(url: str, detail: bool = False):
+    d = verify_detail(url)
+    return (d["ok"], d["reason"]) if detail else d["ok"]
 
 
 # ---------------------------------------------------------------------- TLS

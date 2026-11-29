@@ -19,7 +19,7 @@ from threading import BoundedSemaphore
 from urllib.parse import urlparse
 
 from .catalog import CATALOG, HEADER_FIX, META
-from .checks import Blocked, make_token, run_checks, verify_ownership
+from .checks import Blocked, make_token, run_checks, verify_detail, verify_ownership
 
 K = 0.60
 DISCOUNT = (1.0, 0.5, 0.3)          # worst finding counts fully, later ones progressively less
@@ -158,8 +158,7 @@ def start_verification(url):
 
 
 def check_verification(url):
-    ok, why = verify_ownership(url, detail=True)
-    return ok, why
+    return verify_detail(url)
 
 
 def run_scan(url: str, mode: str = "detect", want_deep: bool = False) -> dict:

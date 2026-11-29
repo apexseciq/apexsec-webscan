@@ -91,8 +91,8 @@ def api_verify_check():
     if not isinstance(g, tuple) or len(g) != 2 or not isinstance(g[0], dict):
         return g
     data, url = g
-    ok, why = check_verification(url)
-    return jsonify(ok=True, verified=ok, reason=why)
+    d = check_verification(url)
+    return jsonify(ok=True, verified=d["ok"], reason=d["reason"], http=d["http"], how=d["how"])
 
 
 @app.route("/api/scan", methods=["POST"])
