@@ -452,3 +452,6 @@ main{max-width:1120px}
 @media (hover:none){.card:hover,.feat:hover,.st:hover{box-shadow:none}.primary::after{animation-duration:4s}}
 @media print{#top-progress,.to-top{display:none}}
 @media (prefers-reduced-motion:reduce){.input-card{animation:none}}
+.hero-text .term,.hero-text .pill{display:flex;width:fit-content;margin-inline:auto}
+.hero-text .pill{align-items:center}
+@media (min-width:980px){.hero-text .term,.hero-text .pill{margin-inline:0 auto}}
