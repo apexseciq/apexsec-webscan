@@ -386,7 +386,8 @@ $("btn-print").onclick = () => window.print();
 $("btn-again").onclick = () => runScan();
 $("btn-share").onclick = async () => {
   const u = `${location.origin}/?url=${encodeURIComponent($("url").value.trim())}&mode=${mode}`;
-  try { await navigator.clipboard.writeText(u); } catch (e) { prompt("", u); return; }
+  try { await navigator.clipboard.writeText(u); }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = u; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} ta.remove(); }
   const b = $("btn-share"); b.textContent = t("shared"); setTimeout(() => { b.textContent = t("share"); }, 1800);
 };
 // theme
