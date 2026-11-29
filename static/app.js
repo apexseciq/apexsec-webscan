@@ -241,7 +241,7 @@ async function runScan() {
   $("scan-btn").disabled = true;
   $("progress").classList.remove("hidden");
   let i = 0;
-  const step = () => { $("step").textContent = "› " + t("steps")[Math.min(i, 5)]; $("bar-fill").style.width = Math.min(92, 12 + i * 16) + "%"; i++; };
+  const step = () => { $("step").textContent = "› " + t("steps")[Math.min(i, 5)]; if (window.fxLog) window.fxLog(t("steps")[Math.min(i, 5)], i === 0); $("bar-fill").style.width = Math.min(92, 12 + i * 16) + "%"; i++; };
   step(); const timer = setInterval(step, 1300);
   const d = await api("/api/scan", { url, mode, authorized: true, deep: $("deep").checked });
   clearInterval(timer);
@@ -256,7 +256,7 @@ async function runScan() {
 // ---------- report
 function renderReport(d) {
   $("report").classList.remove("hidden");
-  $("score").textContent = d.score;
+  if (window.fxCount) window.fxCount($("score"), d.score); else $("score").textContent = d.score;
   $("grade").textContent = `${d.grade} · ${t("grades")[d.grade]}`;
   const fill = $("ring-fill");
   fill.style.strokeDashoffset = 326.7 * (1 - d.score / 100);

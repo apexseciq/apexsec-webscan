@@ -15,6 +15,7 @@
 </head>
 <body>
 <a class="skip" href="#url" data-i18n="skip"></a>
+<canvas id="rain" aria-hidden="true"></canvas>
 <div class="bg-glow"></div>
 
 <header class="topbar">
@@ -62,6 +63,7 @@
         </g>
       </svg>
     </div>
+    <div class="term" aria-hidden="true"><span class="tp">$</span><span id="term-txt"></span><i class="caret"></i></div>
     <div class="pill" data-i18n="pill"></div>
     <h1 data-i18n="h1"></h1>
     <p class="sub" data-i18n="sub"></p>
@@ -127,6 +129,7 @@
   <section class="card progress hidden" id="progress">
     <div class="bar"><i id="bar-fill"></i></div>
     <div class="step" id="step" aria-live="polite"></div>
+    <div class="tlog" id="term-log" aria-hidden="true"></div>
   </section>
 
   <section class="card error hidden" id="error" role="alert"></section>
@@ -195,5 +198,6 @@
 
 <footer><span data-i18n="foot"></span></footer>
 <script src="/static/app.js"></script>
+<script src="/static/fx.js" defer></script>
 </body>
 </html>
