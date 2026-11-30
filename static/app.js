@@ -287,6 +287,7 @@ function renderReport(d) {
   fill.style.strokeDashoffset = 326.7 * (1 - d.score / 100);
   fill.style.stroke = scoreColor(d.score);
   fill.style.filter = `drop-shadow(0 0 7px ${scoreColor(d.score)})`;
+  if (window.fxResult) window.fxResult(d);
   if (window.fxBot) window.fxBot($("sum-bot"), d.score >= 80 ? "happy" : d.score >= 50 ? "build" : "alert");
   $("sum-title").textContent = t("score");
   const rk = $("risk"); rk.className = "risk " + d.risk; rk.textContent = t("risk")[d.risk];
