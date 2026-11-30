@@ -61,6 +61,8 @@ def _norm(url):
         if re.match(r"^[a-z][a-z0-9+.\-]*:(//|(?!\d))", low):
             return ""
         url = "https://" + url
+    if not re.sub(r"^https?://", "", url, flags=re.I).strip("/"):
+        return ""
     return url
 
 

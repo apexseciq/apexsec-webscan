@@ -163,7 +163,7 @@ def analyze_csp(csp: str):
             d[t[0].lower()] = t[1:]
     script = d.get("script-src", d.get("default-src", []))
     issues = []
-    safe_nonce = any(s.startswith(("'nonce-", "'sha")) for s in script)
+    safe_nonce = any(s.lower().startswith(("'nonce-", "'sha")) or s.lower() == "'strict-dynamic'" for s in script)
     if "'unsafe-inline'" in script and not safe_nonce:
         issues.append("script-src allows 'unsafe-inline'")
     if "'unsafe-eval'" in script:
@@ -183,7 +183,7 @@ def check_headers(page):
         if not hsts:
             out.append(F("hsts-missing"))
         else:
-            m = re.search(r"max-age=(\d+)", hsts, re.I)
+            m = re.search(r"max-age\s*=\s*[\"']?(\d+)", hsts, re.I)
             age = int(m.group(1)) if m else 0
             if age < 15552000:
                 out.append(F("hsts-weak", evidence=hsts, age=age))
@@ -197,7 +197,7 @@ def check_headers(page):
     fa = bool(csp and "frame-ancestors" in csp.lower())
     if "x-frame-options" not in h and not fa:
         out.append(F("xfo-missing"))
-    if h.get("x-content-type-options", "").lower() != "nosniff":
+    if "nosniff" not in [t.strip() for t in h.get("x-content-type-options", "").lower().split(",")]:
         out.append(F("xcto-missing"))
     if "referrer-policy" not in h:
         out.append(F("referrer-missing"))
@@ -252,14 +252,19 @@ def check_html(page):
     host = urlparse(page.url).hostname or ""
     https = urlparse(page.url).scheme == "https"
     if https:
-        mixed = re.findall(r'<(?:script|iframe|link)[^>]+(?:src|href)=["\'](http://[^"\']+)', html, re.I)
+        mixed = re.findall(r'<(?:script|iframe)\b[^>]*?\ssrc=["\']?(http://[^"\'\s>]+)', html, re.I)
+        for tag in re.findall(r"<link\b[^>]*>", html, re.I):
+            rel = re.search(r'\brel=["\']?([^"\'>]+)', tag, re.I)
+            href = re.search(r'\bhref=["\']?(http://[^"\'\s>]+)', tag, re.I)
+            if href and rel and re.search(r"stylesheet|preload|modulepreload|icon", rel.group(1), re.I):
+                mixed.append(href.group(1))
         if mixed:
             out.append(F("mixed-content", evidence=", ".join(mixed[:3]), count=len(mixed)))
         bad = [m for m in re.findall(r'<form[^>]+action=["\'](http://[^"\']+)', html, re.I)]
         if bad:
             out.append(F("form-http", evidence=bad[0]))
     else:
-        if re.search(r'<input[^>]+type=["\']password', html, re.I):
+        if re.search(r'<input\b[^>]*\btype\s*=\s*["\']?password', html, re.I):
             out.append(F("password-over-http"))
     ext = set()
     for m in re.finditer(r"<script\b([^>]*)>", html, re.I):
@@ -267,13 +272,16 @@ def check_html(page):
         src = re.search(r'src=["\'](https?://[^"\']+)', attrs, re.I)
         if src and "integrity=" not in attrs.lower():
             h = urlparse(src.group(1)).hostname
-            if h and h != host:
+            if h and _registrable(h) != _registrable(host):
                 ext.add(h)
     if ext:
         out.append(F("sri-missing", evidence=", ".join(sorted(ext)[:4]), confidence="medium", count=len(ext)))
-    g = re.search(r'<meta[^>]+name=["\']generator["\'][^>]+content=["\']([^"\']*\d+\.\d+[^"\']*)', html, re.I)
-    if g:
-        out.append(F("disclose-version", evidence=f"generator: {g.group(1)}", header="meta generator"))
+    for tag in _META_RE.findall(html):
+        if re.search(r'name=["\']?generator\b', tag, re.I):
+            c = re.search(r'content=["\']([^"\']*\d+\.\d+[^"\']*)', tag, re.I)
+            if c:
+                out.append(F("disclose-version", evidence=f"generator: {c.group(1)}", header="meta generator"))
+                break
     return out
 
 
@@ -317,7 +325,8 @@ def check_libs(page):
 
 # --------------------------------------------------------------- DNS / email
 def _registrable(host):
-    parts = host.lower().split(".")
+    host = host.lower().rstrip(".")
+    parts = host.split(".")
     if len(parts) <= 2 or re.fullmatch(r"[\d.]+", host):
         return host
     if parts[-2] in ("co", "com", "org", "net", "gov", "edu", "ac") and len(parts[-1]) == 2:
