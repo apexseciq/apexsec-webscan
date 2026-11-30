@@ -1,6 +1,6 @@
 /* Decorative cyber effects — pure canvas/DOM, no data, no network. Disabled for reduced motion. */
 (() => {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = window.apxReduce ? window.apxReduce() : matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
 
   // ---- terminal typing line

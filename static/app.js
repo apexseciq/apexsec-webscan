@@ -1,4 +1,8 @@
 const $ = (id) => document.getElementById(id);
+// Motion: the OS "reduce motion" setting stops every animation; the user may opt in to animations anyway.
+const OS_REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+try { if (localStorage.getItem("motion") === "on") document.documentElement.classList.add("motion-on"); } catch (e) {}
+window.apxReduce = () => OS_REDUCE && !document.documentElement.classList.contains("motion-on");
 const T = {
   ar: {
     tag: "ماسح الثغرات", online: "الخدمة تعمل", navHow: "كيف يعمل", navFaq: "الأسئلة الشائعة",
@@ -435,3 +439,18 @@ $("theme-btn").onclick = () => setTheme(document.documentElement.dataset.theme =
 })();
 
 applyLang();
+
+(() => {
+  const b = $("motion-btn");
+  if (!b || !OS_REDUCE) return;
+  b.classList.remove("hidden");
+  const on = () => document.documentElement.classList.contains("motion-on");
+  const paint = () => {
+    const ar = document.documentElement.lang !== "en";
+    b.textContent = on() ? (ar ? "إيقاف الحركة" : "Stop motion") : (ar ? "▶ شغّل الحركات" : "▶ Enable motion");
+    b.title = ar ? "جهازك مفعّل عليه «تقليل الحركة» لذلك الحركات متوقفة" : "Your device has “reduce motion” on, so animations are paused";
+  };
+  b.onclick = () => { try { localStorage.setItem("motion", on() ? "off" : "on"); } catch (e) {} location.reload(); };
+  paint();
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();

@@ -1,6 +1,6 @@
 /* Interactive guide: a helper bot that explains any highlighted element on tap/click. No data, no network. */
 (() => {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = window.apxReduce ? window.apxReduce() : matchMedia("(prefers-reduced-motion: reduce)").matches;
   const L = () => (document.documentElement.lang === "en" ? "en" : "ar");
   const STEPS = [
     { sel: ".modes", ar: ["اختيار الوضع", "اختار شنو تريد: «كشف» يفحص ويعرضلك المشاكل بس، و«كشف + إصلاح» يعطيك هم الحل جاهز تنسخه."],

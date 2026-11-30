@@ -1,6 +1,6 @@
 /* Cyber layer: threat radar + simulated live feed. Purely illustrative (demo data), no network. */
 (() => {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = window.apxReduce ? window.apxReduce() : matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
   const L = () => (document.documentElement.lang === "en" ? "en" : "ar");
   const P = {
