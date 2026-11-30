@@ -8,6 +8,7 @@ from collections import defaultdict
 
 from flask import Flask, jsonify, render_template, request
 
+from scanner.catalog import META
 from scanner.engine import check_verification, run_scan, start_verification
 from scanner.ssrf import is_safe_url
 
@@ -97,7 +98,12 @@ def _own_token():
 def index():
     # This site proves its own ownership, so the deep scan can be tried on it.
     from scanner.catalog import CATALOG
-    return render_template("index.html", verify_token=_own_token(), n_checks=len(CATALOG))
+    cc = {}
+    for v in META.values():
+        cc[v[2]] = cc.get(v[2], 0) + 1
+    cats = sorted(cc.items(), key=lambda kv: -kv[1])
+    return render_template("index.html", verify_token=_own_token(), n_checks=len(CATALOG), cat_counts=cats,
+                           cat_max=max(cc.values()))
 
 
 @app.route("/.well-known/apexsec-verify.txt")

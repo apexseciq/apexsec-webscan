@@ -22,6 +22,9 @@
 <header class="topbar">
   <div class="brand"><span class="logo">▲</span><b>ApexSec</b><span class="tag" data-i18n="tag"></span></div>
   <nav class="nav">
+    <a href="#sample" data-p="nSample"></a>
+    <a href="#checks" data-p="nChecks"></a>
+    <a href="#shield" data-p="nShield"></a>
     <a href="#how" data-i18n="navHow"></a>
     <a href="#faq" data-i18n="navFaq"></a>
   </nav>
@@ -40,6 +43,10 @@
     <div class="pill" data-i18n="pill"></div>
     <h1 data-i18n="h1"></h1>
     <p class="sub" data-i18n="sub"></p>
+    <div class="cta-row">
+      <button type="button" class="cta primary" id="cta-scan" data-p="ctaScan"></button>
+      <a class="cta ghost" href="#sample" data-p="ctaSample"></a>
+    </div>
     <div class="trust">
       <span data-i18n="tr1"></span><span data-i18n="tr2"></span><span data-i18n="tr3"></span><span data-i18n="tr4"></span>
     </div>
@@ -190,6 +197,37 @@
     <details class="card tech" id="tech"><summary data-i18n="techT"></summary><div id="tech-body"></div></details>
   </section>
 
+  <section class="section" id="sample">
+    <h2 data-p="smT"></h2>
+    <p class="sec-sub" data-p="smD"></p>
+    <div class="card sm">
+      <div class="sm-head"><span class="sm-dots"><i></i><i></i><i></i></span><span class="sm-dom" dir="ltr">demo-shop.example</span><span class="sm-badge" data-p="smBadge"></span></div>
+      <div class="sm-body">
+        <div class="sm-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="sm-rb" cx="60" cy="60" r="52"/><circle class="sm-rf" id="sm-fill" cx="60" cy="60" r="52"/></svg>
+          <div class="sm-rt"><b id="sm-score">0</b><small id="sm-grade">—</small></div>
+        </div>
+        <ul class="sm-list" id="sm-list"></ul>
+      </div>
+      <div class="sm-foot"><button type="button" class="primary" id="sm-cta" data-p="smCta"></button><button type="button" class="ghost" id="sm-replay" data-p="smReplay"></button></div>
+    </div>
+  </section>
+
+  <section class="section" id="checks">
+    <h2 data-p="ckT"></h2>
+    <p class="sec-sub" data-p="ckD"></p>
+    <div class="ck-grid">
+      {% for key, n in cat_counts %}
+      <div class="ck">
+        <div class="ck-n"><b data-pc="{{ n }}">0</b></div>
+        <div class="ck-t" data-p="cat_{{ key }}"></div>
+        <div class="ck-d" data-p="cd_{{ key }}"></div>
+        <div class="ck-bar"><i style="--w:{{ (n * 100 / cat_max)|round|int }}%"></i></div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
   <section class="section" id="how">
     <h2 data-i18n="howT"></h2>
     <div class="steps3">
@@ -260,5 +298,6 @@
 <script src="/static/app.js"></script>
 <script src="/static/fx.js" defer></script>
 <script src="/static/guide.js" defer></script>
+<script src="/static/premium.js" defer></script>
 </body>
 </html>
